@@ -28,6 +28,7 @@ Každý projekt má vlastní složku. Do ní patří skripty, šablony, konfigur
 | `common/` | Sdílené – přihlašovací údaje pro skripty (`rxauto_config.py`, Keychain / `~/.rxauto.env`) |
 | `mzdy/` | Měsíční bonusy zaměstnanců (provize Renteon, noční výpůjčky, pickupy) |
 | `team-leader/` | Team Leader skill – workflow mapy (WF1–WF5), routovací pravidla, eskalace |
+| `parovani-plateb/` | Párování příchozích plateb z ČS (Spark emaily „Přišla platba") s neuhrazenými fakturami ve Vyfakturuj – POST na `/system/datapopup/vf/invoices/pay/` |
 
 Nový projekt = nová složka + řádek do tabulky výše.
 
