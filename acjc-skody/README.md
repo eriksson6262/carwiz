@@ -40,7 +40,11 @@ Neúčtovat: plné krytí klienta (pojištění RX), škoda zjevně z doby mimo 
 
 ## Praktické poznámky (30. 11. 2026)
 - „Poškozené disky“ EFS fakturuje 3 500 Kč s DPH (2 892,56 bez DPH) za disk. V Renteonu hledat popisy „alloy wheel / rim / tire“ v modulu Poškození.
-- Web klient s naším pojištěním má spoluúčast 165,29 € bez DPH (ne nulu) – škodu do této výše lze doúčtovat; broker (Booking, DCH, Expedia…) = plná spoluúčast 1 239,67 €, klient si ji nárokuje u brokera.
+- „Vybráno“ = jen `TotalInsurance` (služba typ 7 CELKOVÁ OCHRANA, bez DPH) + služby 16 Poškození a 5 Zpracování poškození (s DPH → /1,21); nájemné a doplňky ne.
+- CELKOVÁ OCHRANA = nulová spoluúčast na karoserii (kromě interiéru, motoru, mechanických částí, pneumatik) – klientovi s ní škodu na karoserii neúčtovat,
+  i když Renteon ukazuje spoluúčast 165,29 €; u disků/ráfků rozhodne Erik.
+- Sklo (čelní sklo) se dlouhodobým nájemcům neúčtuje (Erik 30. 11. 2026).
+- Web klient s naším pojištěním: Renteon ukazuje spoluúčast 165,29 € bez DPH (viz CELKOVÁ OCHRANA výše); broker (Booking, DCH, Expedia…) = plná spoluúčast 1 239,67 €, klient si ji nárokuje u brokera.
 - U PU (krycí dopis Generali) platíme spoluúčast 5 % min. 5 000 / 5 215 Kč; porovnat s účtovanou škodou na smlouvě.
 - Vozy 9H03xxx z Carnetto mohou být v SK Renteonu; „Dlouhodobka“ v Renteonu = nájemce ve Vyfakturuj.
 
