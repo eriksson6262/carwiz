@@ -50,12 +50,12 @@ cislo;rz;druh;odberatel;duzp;pu;bez_dph;platime;vysledek_30_11_2026
 3900260377;8H85972;disky;Carnetto RX;2026-10-26;;2892.56;3500.0;kryto – 26-OSR-120 (1 100 €)
 3900260414;8H85917;PU-spoluúčast;Carnetto RX;2026-10-31;10198864;5000.0;5000;kryto – 26-PRG-865 zaplatil 1 498 €
 3900260401;8H85901;disky;Carnetto RX;2026-11-03;;5785.12;7000.0;1 disk kryt (26-PRG-1574), druhý ověřit (Dlouhodobka)
-3900260401;8H85965;disky;Carnetto RX;2026-11-03;;2892.56;3500.0;26-PRG-695/1592 měli CELKOVOU OCHRANU – disk jen pokud ráfky nejsou kryté
+3900260401;8H85965;disky;Carnetto RX;2026-11-03;;2892.56;3500.0;doúčtovat 1 disk 144,03 € s DPH – 26-PRG-695 nebo 26-PRG-1592 (CELKOVÁ OCHRANA)
 3900260401;8H85975;disky;Carnetto RX;2026-11-03;;2892.56;3500.0;kryto
-3900260424;8H85962;disky;Carnetto RX;2026-11-25;;2892.56;3500.0;Dlouhodobka 24.4.–9.11. → přefakturovat B2B
+3900260424;8H85962;disky;Carnetto RX;2026-11-25;;2892.56;3500.0;dlouhodobka 24.4.–9.11. → disk přefakturovat nájemci (Vyfakturuj)
 3900260424;8H85967;disky;Carnetto RX;2026-11-25;;2892.56;3500.0;kryto – 26-PRG-1146 (1 017 €)
-3900260424;9H03609;disky;Carnetto RX;2026-11-25;;2892.56;3500.0;klient měl CELKOVOU OCHRANU (0 spoluúčast karoserie) – disk účtovat jen pokud ráfky nejsou kryté
-3900260424;8H85987;disky;Carnetto RX;2026-11-25;;2892.56;3500.0;26-PRG-1312 měl CELKOVOU OCHRANU – disk jen pokud ráfky nejsou kryté
-3900260424;8H85974;disky;Carnetto RX;2026-11-25;;2892.56;3500.0;26-PRG-1196 měl CELKOVOU OCHRANU – disk jen pokud ráfky nejsou kryté
+3900260424;9H03609;disky;Carnetto RX;2026-11-25;;2892.56;3500.0;doúčtovat disk 3 500 Kč s DPH – 26-PRG-2972 (CELKOVÁ OCHRANA, disky se účtují)
+3900260424;8H85987;disky;Carnetto RX;2026-11-25;;2892.56;3500.0;doúčtovat disk 144,03 € s DPH – 26-PRG-1312 (FDW, Expedia, disky se účtují)
+3900260424;8H85974;disky;Carnetto RX;2026-11-25;;2892.56;3500.0;doúčtovat disk 144,03 € s DPH – 26-PRG-1196 (CELKOVÁ OCHRANA, disky se účtují)
 3900260424;9H03536;disky;Carnetto RX;2026-11-25;;2892.56;3500.0;SK Renteon – ověřit
 3900260425;9H03765;PU-spoluúčast;Carnetto RX;2026-11-26;10264848;5215.0;5215;SK Renteon – ověřit

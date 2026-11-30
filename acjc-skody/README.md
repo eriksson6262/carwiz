@@ -42,7 +42,8 @@ Neúčtovat: plné krytí klienta (pojištění RX), škoda zjevně z doby mimo 
 - „Poškozené disky“ EFS fakturuje 3 500 Kč s DPH (2 892,56 bez DPH) za disk. V Renteonu hledat popisy „alloy wheel / rim / tire“ v modulu Poškození.
 - „Vybráno“ = jen `TotalInsurance` (služba typ 7 CELKOVÁ OCHRANA, bez DPH) + služby 16 Poškození a 5 Zpracování poškození (s DPH → /1,21); nájemné a doplňky ne.
 - CELKOVÁ OCHRANA = nulová spoluúčast na karoserii (kromě interiéru, motoru, mechanických částí, pneumatik) – klientovi s ní škodu na karoserii neúčtovat,
-  i když Renteon ukazuje spoluúčast 165,29 €; u disků/ráfků rozhodne Erik.
+  i když Renteon ukazuje spoluúčast 165,29 €. **Disky (ráfky) se účtují vždy** – i s CELKOVOU OCHRANOU / TOTAL PROTECT / FDW,
+  tím spíš u pojištění medium nebo RDW, a u dlouhodobých nájmů také (Erik 30. 11. 2026). Cena = faktura EFS (3 500 Kč s DPH / disk).
 - Sklo (čelní sklo) se dlouhodobým nájemcům neúčtuje (Erik 30. 11. 2026).
 - Web klient s naším pojištěním: Renteon ukazuje spoluúčast 165,29 € bez DPH (viz CELKOVÁ OCHRANA výše); broker (Booking, DCH, Expedia…) = plná spoluúčast 1 239,67 €, klient si ji nárokuje u brokera.
 - U PU (krycí dopis Generali) platíme spoluúčast 5 % min. 5 000 / 5 215 Kč; porovnat s účtovanou škodou na smlouvě.
