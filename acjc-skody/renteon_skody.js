@@ -37,8 +37,12 @@ window.RS = (() => {
           pojisteni: r.TotalInsurance, pojSluzby: ins, spoluucastNet: r.InsuranceFranchiseAmountNett,
           skodaUctovana: Math.round(dmg * 100) / 100, damageAmount: r.DamageAmount, total: r.Total });
       }
-      const damages = S.dmg.filter(x => x.Car && x.Car.RegistrationPlateNumber === rz)
-        .map(x => ({ id: x.Id, datum: x.DateOfDamage, smlouva: x.BookingNumber, polozky: x.DamageItemNumbers, aktivita: x.CarActivityDefinitionName }));
+      const damages = [];
+      for (const x of S.dmg.filter(x => x.Car && x.Car.RegistrationPlateNumber === rz)) {
+        const r = (await h().get('api/damage/' + x.Id)).data;   // popis položek (např. „Scratched right rear alloy wheel“)
+        damages.push({ id: x.Id, datum: x.DateOfDamage, smlouva: x.BookingNumber, aktivita: x.CarActivityDefinitionName,
+          popis: (r.DamageItems || []).map(i => i.Description).filter(Boolean).join('; '), spoluucast: r.FranchiseAmount });
+      }
       const sum = contracts.reduce((s, k) => { s.pojisteni += k.pojisteni || 0; s.skody += k.skodaUctovana || 0; return s; }, { pojisteni: 0, skody: 0 });
       return { rz, carId: c.Id, model: c.CarModelName, remark: c.InternalRemark, status: c.Status,
         acts: acts.filter(inWin).map(a => [a.CarActivityDefinitionName, a.DateOut, a.DateIn, a.MilesOut, a.MilesIn, a.BookingNumber]),

@@ -33,5 +33,11 @@ Návrh **přefakturovat**, když:
 - vůz měl B2B nájemce (Vyfakturuj) a škoda/spoluúčast mu ještě nebyla fakturovaná.
 Neúčtovat: plné krytí klienta (pojištění RX), škoda zjevně z doby mimo nájem, už vyúčtováno. Nejasné = „ověřit“ + proč.
 
+## Praktické poznámky (30. 11. 2026)
+- „Poškozené disky“ EFS fakturuje 3 500 Kč s DPH (2 892,56 bez DPH) za disk. V Renteonu hledat popisy „alloy wheel / rim / tire“ v modulu Poškození.
+- Web klient s naším pojištěním má spoluúčast 165,29 € bez DPH (ne nulu) – škodu do této výše lze doúčtovat; broker (Booking, DCH, Expedia…) = plná spoluúčast 1 239,67 €, klient si ji nárokuje u brokera.
+- U PU (krycí dopis Generali) platíme spoluúčast 5 % min. 5 000 / 5 215 Kč; porovnat s účtovanou škodou na smlouvě.
+- Vozy 9H03xxx z Carnetto mohou být v SK Renteonu; „Dlouhodobka“ v Renteonu = nájemce ve Vyfakturuj.
+
 ## Výstup
 Řádek v přehledu pro Erika (SendUserMessage). Jména klientů jen v přehledu, nikdy do repa. Nic nefakturovat ani neodesílat.
