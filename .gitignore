@@ -16,6 +16,7 @@
 *.xlsx
 *.xls
 *.csv
+!acjc-skody/zpracovane.csv
 *.pdf
 *.docx
 !**/templates/**
