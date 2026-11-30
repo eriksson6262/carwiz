@@ -1,0 +1,61 @@
+cislo;rz;druh;odberatel;duzp;pu;bez_dph;platime;vysledek_30_11_2026
+2211254011;8H60643;klíč-výbava;RX Auto;2025-09-23;;7692.1;9307.44;ověřit (není v Renteonu)
+2211254326;8H60720;oprava (PU, podklad);HAVEX Mobility s.r.o.;2025-10-13;4252120807;1850.0;1850.0;podklad PU (HAVEX), neplatíme
+2211255082;8H60661;klíč-výbava;RX Auto;2025-11-20;;2732.4;3306.2;starý (2025), škoda v Renteonu nedohledána
+3900250109;8H82922;jiné;RX Auto;2025-12-12;;2600.0;3146.0;kryto – klient 25-PRG-2308 zaplatil 800 €
+2211261170;8H60825;oprava (PU, podklad);HAVEX Mobility s.r.o.;2026-03-13;7025005144;39143.4;39143.4;
+2211262653;8H82927;oprava (PU, podklad);EFS (EURO FLEET SERVIS);2026-06-09;4262011117;364372.64;0.0;Dlouhodobka od 5.1.2026 → přefakturovat B2B nájemci (Vyfakturuj)
+2211262997;8H82922;oprava (PU, podklad);EFS (EURO FLEET SERVIS);2026-06-30;4262045927;378339.58;0.0;kryto – klient 25-PRG-2308 zaplatil 800 €
+3900260168;8H82927;PU-spoluúčast;Carnetto RX;2026-06-30;4262011117;18061.4;18061.4;Dlouhodobka od 5.1.2026 → přefakturovat B2B nájemci (Vyfakturuj)
+3900260193;8H82934;PU-spoluúčast;RX Auto;2026-06-30;4262038923;5000.0;5000;ověřit (není v Renteonu)
+2211263087;8H82873;oprava;Carnetto RX;2026-07-08;;5100.68;6171.82;ověřit – PU během 26-OSR-40, účtováno jen 287 € (disky)
+2211263138;8H82919;oprava;RX Auto;2026-07-10;;2144.46;2594.8;ověřit (není v Renteonu)
+3900260202;8H82873;PU-spoluúčast;Carnetto RX;2026-07-10;4262070325;5000.0;5000;ověřit – PU během 26-OSR-40, účtováno jen 287 € (disky)
+3900260203;8H82919;PU-spoluúčast;RX Auto;2026-07-10;4262072756;5000.0;5000;ověřit (není v Renteonu)
+2211263228;8H82946;oprava (PU, podklad);EFS (EURO FLEET SERVIS);2026-07-17;4262072517;55047.29;0.0;ověřit (není v Renteonu)
+2211263318;8H82929;oprava;RX Auto;2026-07-23;;10645.04;12880.5;"26-PRG-306 měl CELKOVOU OCHRANU; PU 23.5. mimo nájem – nese RX"
+3900260220;8H82946;PU-spoluúčast;RX Auto;2026-07-27;4262072517;5000.0;5000;ověřit (není v Renteonu)
+3900260221;8H82922;PU-spoluúčast;Carnetto RX;2026-07-27;4262045927;18917.0;18917;kryto – klient 25-PRG-2308 zaplatil 800 €
+2211263399;8H82921;oprava;Carnetto RX;2026-07-29;;1429.64;1729.86;ověřit – žádný záznam škody, Dlouhodobka od 23.2.
+2211263413;8H82916;oprava;RX Auto;2026-07-29;;7544.98;9129.43;ověřit – PU 2.6. během 26-PRG-986 (bez pojištění, spoluúčast 661 €, účtováno 0)
+2211263436;8H82866;oprava;Carnetto RX;2026-07-30;;2144.46;2594.8;"ověřit – PU 14.5. 26-PRG-209 (bez pojištění, 0), nevyúčt. nárazník 25-PRG-2648 (bez pojištění); 26-PRG-198 měl ochranu"
+3900260229;8H82929;PU-spoluúčast;Carnetto RX;2026-07-31;4262073058;5000.0;5000.0;"26-PRG-306 měl CELKOVOU OCHRANU; PU 23.5. mimo nájem – nese RX"
+3900260229;8H82921;PU-spoluúčast;Carnetto RX;2026-07-31;4262072741;5000.0;5000.0;ověřit – žádný záznam škody, Dlouhodobka od 23.2.
+3900260261;8H82866;PU-spoluúčast;Carnetto RX;2026-07-31;4262074192;5000.0;5000.0;"ověřit – PU 14.5. 26-PRG-209 (bez pojištění, 0), nevyúčt. nárazník 25-PRG-2648 (bez pojištění); 26-PRG-198 měl ochranu"
+3900260261;8H82866;PU-spoluúčast;Carnetto RX;2026-07-31;4262074179;5000.0;5000.0;"ověřit – PU 14.5. 26-PRG-209 (bez pojištění, 0), nevyúčt. nárazník 25-PRG-2648 (bez pojištění); 26-PRG-198 měl ochranu"
+3900260257;8H82916;PU-spoluúčast;RX Auto;2026-08-06;4262073093;5000.0;5000;ověřit – PU 2.6. během 26-PRG-986 (bez pojištění, spoluúčast 661 €, účtováno 0)
+3900260263;8H82938;PU-spoluúčast;Carnetto RX;2026-08-11;4262073211;5000.0;5000;Dlouhodobka 14.11.25–17.6.26 → přefakturovat B2B
+3900260269;8H82866;PU-spoluúčast;Carnetto RX;2026-08-13;4262074226;5000.0;5000;"ověřit – PU 14.5. 26-PRG-209 (bez pojištění, 0), nevyúčt. nárazník 25-PRG-2648 (bez pojištění); 26-PRG-198 měl ochranu"
+2211263697;1ADX066;PU-spoluúčast;RX Auto;2026-08-18;4262125403;9083.33;6906.83;kryto – OSEK FA 20261938 (2×10 000)
+3900260285;8H82938;PU-spoluúčast;Carnetto RX;2026-08-27;4262073131;7959.0;8580.39;Dlouhodobka 14.11.25–17.6.26 → přefakturovat B2B
+2211263901;1ADX064;oprava;RX Auto;2026-08-31;;3983.16;4819.62;ověřit nájemce (Vyfakturuj)
+3900260312;8H82939;PU-spoluúčast;Carnetto RX;2026-08-31;4262073068;5000.0;5000;"Dlouhodobka 15.1.–5.6. → přefakturovat B2B; nevyúčt. 25-PRG-2772 (disk)"
+2211264017;1ADX066;PU-spoluúčast;RX Auto;2026-09-09;4262125391;36441.72;12652.48;kryto – OSEK FA 20261938 (2×10 000)
+3900260313;9H03551;PU-spoluúčast;Carnetto RX;2026-09-09;10236522;1000.0;1000;SK Renteon – ověřit
+2211264102;1ADU559;PU-spoluúčast;RX Auto;2026-09-18;4262125500;14452.13;3034.08;"kryto – OSEK FA 20261939 (2 PU); PU 4262125500 = čelní sklo, dlouhodobkám se neúčtuje"
+2211264103;1ADU559;PU-spoluúčast;RX Auto;2026-09-18;4262125494;14676.76;7926.27;"kryto – OSEK FA 20261939 (2 PU); PU 4262125500 = čelní sklo, dlouhodobkám se neúčtuje"
+2211264104;1ADU559;PU-spoluúčast;RX Auto;2026-09-18;4262125496;62834.43;18194.66;"kryto – OSEK FA 20261939 (2 PU); PU 4262125500 = čelní sklo, dlouhodobkám se neúčtuje"
+3900260325;1ARK464;PU-spoluúčast;Carnetto RX;2026-09-22;10265379;5000.0;5000;kryto – 26-PRG-2182 zaplatil 900 €
+3900260332;8H85919;PU-spoluúčast;Carnetto RX;2026-09-29;10267642;5000.0;5000;kryto – 26-PRG-1819 zaplatil 1 600 €
+2211264283;1ADX039;PU-spoluúčast;RX Auto;2026-09-30;4262125434;42772.58;13981.82;ověřit nájemce (Vyfakturuj) – přefakturace nenalezena
+2211264654;1ADU564;disky;RX Auto;2026-10-22;;7790.07;9425.98;kryto – OSEK FA 20261961
+3900260375;8H85911;disky;Carnetto RX;2026-10-22;;2892.56;3500.0;není v CZ Renteonu – ověřit
+3900260375;8H85906;disky;Carnetto RX;2026-10-22;;2892.56;3500.0;není v CZ Renteonu – ověřit
+3900260375;8H85899;disky;Carnetto RX;2026-10-22;;2892.56;3500.0;není v CZ Renteonu – ověřit
+3900260375;8H85890;disky;Carnetto RX;2026-10-22;;5785.12;7000.0;není v CZ Renteonu – ověřit
+3900260375;8H85671;disky;Carnetto RX;2026-10-22;;2892.56;3500.0;není v CZ Renteonu – ověřit
+3900260376;8H85910;disky;Carnetto RX;2026-10-23;;2892.56;3500.0;škoda na disku v Renteonu nezapsána – nese RX
+3900260376;8H85893;disky;Carnetto RX;2026-10-23;;2892.56;3500.0;kryto – disky účtovány (26-PRG-2273, 26-PRG-820)
+3900260377;8H85920;disky;Carnetto RX;2026-10-26;;5785.12;7000.0;kryto – 26-OSR-270
+3900260377;8H85972;disky;Carnetto RX;2026-10-26;;2892.56;3500.0;kryto – 26-OSR-120 (1 100 €)
+3900260414;8H85917;PU-spoluúčast;Carnetto RX;2026-10-31;10198864;5000.0;5000;kryto – 26-PRG-865 zaplatil 1 498 €
+3900260401;8H85901;disky;Carnetto RX;2026-11-03;;5785.12;7000.0;1 disk kryt (26-PRG-1574), druhý ověřit (Dlouhodobka)
+3900260401;8H85965;disky;Carnetto RX;2026-11-03;;2892.56;3500.0;26-PRG-695/1592 měli CELKOVOU OCHRANU – disk jen pokud ráfky nejsou kryté
+3900260401;8H85975;disky;Carnetto RX;2026-11-03;;2892.56;3500.0;kryto
+3900260424;8H85962;disky;Carnetto RX;2026-11-25;;2892.56;3500.0;Dlouhodobka 24.4.–9.11. → přefakturovat B2B
+3900260424;8H85967;disky;Carnetto RX;2026-11-25;;2892.56;3500.0;kryto – 26-PRG-1146 (1 017 €)
+3900260424;9H03609;disky;Carnetto RX;2026-11-25;;2892.56;3500.0;klient měl CELKOVOU OCHRANU (0 spoluúčast karoserie) – disk účtovat jen pokud ráfky nejsou kryté
+3900260424;8H85987;disky;Carnetto RX;2026-11-25;;2892.56;3500.0;26-PRG-1312 měl CELKOVOU OCHRANU – disk jen pokud ráfky nejsou kryté
+3900260424;8H85974;disky;Carnetto RX;2026-11-25;;2892.56;3500.0;26-PRG-1196 měl CELKOVOU OCHRANU – disk jen pokud ráfky nejsou kryté
+3900260424;9H03536;disky;Carnetto RX;2026-11-25;;2892.56;3500.0;SK Renteon – ověřit
+3900260425;9H03765;PU-spoluúčast;Carnetto RX;2026-11-26;10264848;5215.0;5215;SK Renteon – ověřit

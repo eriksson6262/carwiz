@@ -36,3 +36,6 @@ generator-smluv/*_config.json
 generator-smluv/users.json
 generator-smluv/sessions.json
 generator-smluv/audit_log.jsonl
+
+# evidence zpracovaných faktur ACJC (bez osobních údajů)
+!acjc-skody/zpracovane.csv
