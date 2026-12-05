@@ -33,7 +33,7 @@ async function nactiKonfiguraci() {
   const spoluucast = {};
   s.items.forEach(i => { spoluucast[i.title] = { popis: i.popis, priplatek5: num(i.priplatek5), priplatek0: num(i.priplatek0) }; });
   const vozy = v.items.map(i => ({
-    id: i._id, title: i.title, znacka: i.znacka, cenaMesic: num(i.cenaMesic) !== null ? num(i.cenaMesic) : (num(i.cenaDen) !== null ? num(i.cenaDen) * (Number(nastaveni.dniVMesici) || 30) : null), cenaDen: num(i.cenaDen), kmVCene: num(i.kmVCene),
+    id: i._id, title: i.title, znacka: i.znacka, cenaMesic: num(i.cenaMesic) !== null ? num(i.cenaMesic) : (num(i.cenaDen) !== null ? num(i.cenaDen) * (Number(nastaveni.dniVMesici) || 30) : null), cenaDen: num(i.cenaDen), bezPriplatku: !!i.bezPriplatkuKratsi, kmVCene: num(i.kmVCene),
     kategorie: i.kategorieSpoluucasti, prg: !!i.prg, osr: !!i.osr, bts: !!i.bts,
     maxMesice: num(i.maxMesice), popisWeb: i.popisWeb || '', servisVCene: i.servisVCene !== false, skupina: i.skupina || 'Osobní auta', modelovyRok: num(i.modelovyRok), neomezenyPriplatek: num(i.neomezenyPriplatek), obrazek: i.obrazek || '', overitelny: !!(i.sippCz || i.sippSk)
   }));
@@ -69,10 +69,10 @@ function spocitej(cfg, s) {
   let celkem = 0, upresnime = false, najemMesic = 0;
   const add = (label, castka, info) => { polozky.push({ label, castka, info }); if (castka === null) upresnime = true; else celkem += castka; };
   const denni = vuz.cenaDen != null ? vuz.cenaDen : vuz.cenaMesic * (n.kratkodobyKoef || 1) / n.dniVMesici; // cenaDen = vlastní denní sazba vozu (pod 30 dní)
-  if (kratko) add(`Nájem ${vuz.title} (${fmtN(denni)} Kč/den)`, denni * dni);
+  if (kratko) { const strop = vuz.cenaDen != null ? vuz.cenaMesic * (1 + (vuz.bezPriplatku ? 0 : (n.zakladMesice && n.priplatekZaMesic ? Math.max(0, n.zakladMesice - 1) * n.priplatekZaMesic : 0))) : Infinity; add(`Nájem ${vuz.title} (${fmtN(denni)} Kč/den)`, Math.min(denni * dni, strop)); }
   else {
     add(`Nájem ${vuz.title} (${fmtN(vuz.cenaMesic)} Kč/měs.)`, vuz.cenaMesic * mes);
-    const pct = n.zakladMesice && n.priplatekZaMesic ? Math.max(0, n.zakladMesice - Math.max(1, celeMes)) * n.priplatekZaMesic : 0;
+    const pct = vuz.bezPriplatku ? 0 : n.zakladMesice && n.priplatekZaMesic ? Math.max(0, n.zakladMesice - Math.max(1, celeMes)) * n.priplatekZaMesic : 0;
     najemMesic = vuz.cenaMesic * (1 + pct);
     if (pct > 0) add(`Kratší pronájem (${Math.max(1, celeMes)} měs.) +${Math.round(pct * 100)} %`, vuz.cenaMesic * pct * mes);
   }

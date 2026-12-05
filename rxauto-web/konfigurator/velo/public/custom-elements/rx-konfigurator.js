@@ -114,10 +114,10 @@ function spocitej(cfg, s) {
   let celkem = 0, upresnime = false, najemMesic = 0;
   const add = (label, castka, info) => { polozky.push({ label, castka, info }); if (castka === null) upresnime = true; else celkem += castka; };
   const denni = vuz.cenaDen != null ? vuz.cenaDen : vuz.cenaMesic * (n.kratkodobyKoef || 1) / n.dniVMesici; // cenaDen = vlastní denní sazba vozu (pod 30 dní)
-  if (kratko) add(`Nájem ${vuz.title}`, denni * dni, `${fmt(denni)} / den`);
+  if (kratko) { const strop = vuz.cenaDen != null ? vuz.cenaMesic * (1 + (vuz.bezPriplatku ? 0 : kratsiPct(n, 1))) : Infinity; const naj = Math.min(denni * dni, strop); add(`Nájem ${vuz.title}`, naj, naj < denni * dni ? 'strop = cena za měsíc' : `${fmt(denni)} / den`); }
   else {
     add(`Nájem ${vuz.title}`, vuz.cenaMesic * mes, n.zakladMesice ? `ceník při pronájmu od ${mesTxt(n.zakladMesice)}` : `${fmt(vuz.cenaMesic)} / měsíc`);
-    const pct = kratsiPct(n, celeMes);
+    const pct = vuz.bezPriplatku ? 0 : kratsiPct(n, celeMes);
     najemMesic = vuz.cenaMesic * (1 + pct);
     if (pct > 0) add(`Kratší pronájem (${mesTxt(Math.max(1, celeMes))}) +${Math.round(pct * 100)} %`, vuz.cenaMesic * pct * mes, `+${fmt(vuz.cenaMesic * pct)} / měsíc`);
   }
