@@ -175,3 +175,4 @@ Detail v `konfigurator/README.md`. Tlačítko „Vybrat auto“ na /dlouhodoby-p
   Django nemá (→ „Poptat“). Fotky 1280×744 normalizované v prohlížeči (vůz 57 % šířky), sprite flotila-sprite-karavany-skutr.webp
   → import jako flotila-roller/delfin/django/xline-1280.webp. Neznámé údaje nechány prázdné (s „-“ by se ve filtrech objevila volba „-“).
   Původní položky v Karavany/Motorky a stránky Karavany/Motorky zatím ponechány (menu jen v editoru).
+- 2026-12-05 20:35: ceny ve Flotile (Erik): Livingstone 2 Sport od 1 990 Kč/den, Delfin od 2 490 Kč/den, Django 125i od 399 Kč/den (bez DPH). Konfigurátor dál počítá z měsíční ceny (Roller 39 000, Delfin bez ceny).
