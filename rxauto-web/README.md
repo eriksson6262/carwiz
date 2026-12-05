@@ -184,3 +184,7 @@ Detail v `konfigurator/README.md`. Tlačítko „Vybrat auto“ na /dlouhodoby-p
     Roller 1 990 (od 30 dní dál 39 000/měs.), Delfin 2 490 (6 měs. = 74 700/měs.), nový Peugeot Django 125i 399 (skupina Skútry,
     kat. spoluúčasti A, není v Renteonu). Django ve Flotile napojen přes konfiguratorVuz → „Spočítej“.
     Upraveno: backend/konfigurator.web.js, public/custom-elements/rx-konfigurator.js.
+- 2026-12-05 21:10: Delfin cenaMesic 49 900 (základ 6 měsíců; 3 měs. 64 870, 1 měs. 74 850, týden 2 490/den).
+  Django: cenaDen 990, cenaMesic 7 900 a nové pole `bezPriplatkuKratsi` (BOOLEAN) = true → bez příplatku za kratší pronájem
+  (1–12 měsíců vždy 7 900/měs.). U vozů s cenaDen se krátký pronájem zastropuje cenou za 1 měsíc (Django 20 dní = 7 900).
+  Ve Flotile má Django dál text „od 399 Kč/den“ (Erik) – nesedí s konfigurátorem (990/den, 7 900/měs.).
