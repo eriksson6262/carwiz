@@ -188,3 +188,4 @@ Detail v `konfigurator/README.md`. Tlačítko „Vybrat auto“ na /dlouhodoby-p
   Django: cenaDen 990, cenaMesic 7 900 a nové pole `bezPriplatkuKratsi` (BOOLEAN) = true → bez příplatku za kratší pronájem
   (1–12 měsíců vždy 7 900/měs.). U vozů s cenaDen se krátký pronájem zastropuje cenou za 1 měsíc (Django 20 dní = 7 900).
   Ve Flotile má Django dál text „od 399 Kč/den“ (Erik) – nesedí s konfigurátorem (990/den, 7 900/měs.).
+- 2026-12-05 21:00: Django ve Flotile změněn na „od 7 900 Kč/měsíc bez DPH“ (Erik), sedí s konfigurátorem.
