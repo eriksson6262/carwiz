@@ -33,7 +33,7 @@ async function nactiKonfiguraci() {
   const spoluucast = {};
   s.items.forEach(i => { spoluucast[i.title] = { popis: i.popis, priplatek5: num(i.priplatek5), priplatek0: num(i.priplatek0) }; });
   const vozy = v.items.map(i => ({
-    id: i._id, title: i.title, znacka: i.znacka, cenaMesic: num(i.cenaMesic), kmVCene: num(i.kmVCene),
+    id: i._id, title: i.title, znacka: i.znacka, cenaMesic: num(i.cenaMesic) !== null ? num(i.cenaMesic) : (num(i.cenaDen) !== null ? num(i.cenaDen) * (Number(nastaveni.dniVMesici) || 30) : null), cenaDen: num(i.cenaDen), kmVCene: num(i.kmVCene),
     kategorie: i.kategorieSpoluucasti, prg: !!i.prg, osr: !!i.osr, bts: !!i.bts,
     maxMesice: num(i.maxMesice), popisWeb: i.popisWeb || '', servisVCene: i.servisVCene !== false, skupina: i.skupina || 'Osobní auta', modelovyRok: num(i.modelovyRok), neomezenyPriplatek: num(i.neomezenyPriplatek), obrazek: i.obrazek || '', overitelny: !!(i.sippCz || i.sippSk)
   }));
@@ -68,7 +68,7 @@ function spocitej(cfg, s) {
   if (vuz.cenaMesic === null) return { vuz, dni, mes, kratko, chyby, polozky, naDotaz: true };
   let celkem = 0, upresnime = false, najemMesic = 0;
   const add = (label, castka, info) => { polozky.push({ label, castka, info }); if (castka === null) upresnime = true; else celkem += castka; };
-  const denni = vuz.cenaMesic * (n.kratkodobyKoef || 1) / n.dniVMesici;
+  const denni = vuz.cenaDen != null ? vuz.cenaDen : vuz.cenaMesic * (n.kratkodobyKoef || 1) / n.dniVMesici; // cenaDen = vlastní denní sazba vozu (pod 30 dní)
   if (kratko) add(`Nájem ${vuz.title} (${fmtN(denni)} Kč/den)`, denni * dni);
   else {
     add(`Nájem ${vuz.title} (${fmtN(vuz.cenaMesic)} Kč/měs.)`, vuz.cenaMesic * mes);

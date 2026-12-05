@@ -113,7 +113,7 @@ function spocitej(cfg, s) {
   if (vuz.cenaMesic === null) return { vuz, dni, mes, kratko, chyby, polozky, naDotaz: true };
   let celkem = 0, upresnime = false, najemMesic = 0;
   const add = (label, castka, info) => { polozky.push({ label, castka, info }); if (castka === null) upresnime = true; else celkem += castka; };
-  const denni = vuz.cenaMesic * (n.kratkodobyKoef || 1) / n.dniVMesici;
+  const denni = vuz.cenaDen != null ? vuz.cenaDen : vuz.cenaMesic * (n.kratkodobyKoef || 1) / n.dniVMesici; // cenaDen = vlastní denní sazba vozu (pod 30 dní)
   if (kratko) add(`Nájem ${vuz.title}`, denni * dni, `${fmt(denni)} / den`);
   else {
     add(`Nájem ${vuz.title}`, vuz.cenaMesic * mes, n.zakladMesice ? `ceník při pronájmu od ${mesTxt(n.zakladMesice)}` : `${fmt(vuz.cenaMesic)} / měsíc`);
@@ -227,7 +227,7 @@ class RxKonfigurator extends HTMLElement {
     if (!kr && this.s.spoluucast === '0') this.s.spoluucast = '10';
     const minOd = (() => { const z = new Date(); z.setDate(z.getDate() + 1); return iso(new Date(Date.UTC(z.getFullYear(), z.getMonth(), z.getDate()))); })();
     const karta = c => `<button class="car" data-car="${esc(c.id)}" aria-pressed="${c.id === this.s.vuzId}">
-        ${c.obrazek ? `<img src="${esc(c.obrazek)}" alt="" loading="lazy">` : '<div class="noimg"></div>'}<b>${esc(c.title)}</b>${c.modelovyRok ? `<i>Modelový rok ${c.modelovyRok}</i>` : ''}<span>${c.cenaMesic === null ? 'cena na dotaz' : 'od ' + fmt(c.cenaMesic) + ' / měs.'}</span></button>`;
+        ${c.obrazek ? `<img src="${esc(c.obrazek)}" alt="" loading="lazy">` : '<div class="noimg"></div>'}<b>${esc(c.title)}</b>${c.modelovyRok ? `<i>Modelový rok ${c.modelovyRok}</i>` : ''}<span>${c.cenaDen != null ? 'od ' + fmt(c.cenaDen) + ' / den' : (c.cenaMesic === null ? 'cena na dotaz' : 'od ' + fmt(c.cenaMesic) + ' / měs.')}</span></button>`;
     const skupiny = [];
     this.cfg.vozy.forEach(c => { const g = c.skupina || 'Osobní auta'; let x = skupiny.find(y => y.g === g); if (!x) { x = { g, v: [] }; skupiny.push(x); } x.v.push(c); });
     const cars = skupiny.map(x => (skupiny.length > 1 ? `<div class="grp">${esc(x.g)}</div>` : '') + `<div class="cars">${x.v.map(karta).join('')}</div>`).join('');

@@ -176,3 +176,11 @@ Detail v `konfigurator/README.md`. Tlačítko „Vybrat auto“ na /dlouhodoby-p
   → import jako flotila-roller/delfin/django/xline-1280.webp. Neznámé údaje nechány prázdné (s „-“ by se ve filtrech objevila volba „-“).
   Původní položky v Karavany/Motorky a stránky Karavany/Motorky zatím ponechány (menu jen v editoru).
 - 2026-12-05 20:35: ceny ve Flotile (Erik): Livingstone 2 Sport od 1 990 Kč/den, Delfin od 2 490 Kč/den, Django 125i od 399 Kč/den (bez DPH). Konfigurátor dál počítá z měsíční ceny (Roller 39 000, Delfin bez ceny).
+- 2026-12-05 21:00:
+  - Flotila: nové pole `poradiFlotila` (NUMBER) v Auta – auta 10, obytné vozy/přívěs/skútr 90; kód stránky (ie56l.js) řadí
+    poradiFlotila ↑, pak _createdDate ↓. Nové auto bez vyplněného pořadí se ukáže úplně nahoře → vyplnit 10 (nebo 90 u karavanu).
+  - Konfigurátor: nové pole `cenaDen` (Kč/den bez DPH) v KonfiguratorVozy. Pod 30 dní se použije místo měsíc × 2 / 30;
+    vůz bez cenaMesic má měsíční cenu cenaDen × 30. Karta vozu pak ukazuje „od X / den“.
+    Roller 1 990 (od 30 dní dál 39 000/měs.), Delfin 2 490 (6 měs. = 74 700/měs.), nový Peugeot Django 125i 399 (skupina Skútry,
+    kat. spoluúčasti A, není v Renteonu). Django ve Flotile napojen přes konfiguratorVuz → „Spočítej“.
+    Upraveno: backend/konfigurator.web.js, public/custom-elements/rx-konfigurator.js.

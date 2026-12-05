@@ -10,3 +10,9 @@ $w('#carRepeater').onItemReady(($item, itemData) => {
 	nastavRok();
 	setTimeout(nastavRok, 0);
 });
+
+// 2026-12-05: pořadí – na začátek $w.onReady v ie56l.js:
+// auta (Auta.poradiFlotila = 10) před obytnými vozy, přívěsem a skútrem (90), uvnitř skupiny od nejnovějších.
+$w('#dataset1').onReady(() => {
+	$w('#dataset1').setSort(wixData.sort().ascending('poradiFlotila').descending('_createdDate'));
+});
