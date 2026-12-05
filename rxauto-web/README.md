@@ -168,3 +168,10 @@ Detail v `konfigurator/README.md`. Tlačítko „Vybrat auto“ na /dlouhodoby-p
   - VideoBox ve Velo nemá `onClick`, proto odkaz řeší tlačítko, ne klik na video. Kód popupu (`public/pages/uvfqi.js`) je prázdný onReady.
   - Video do Wixu: `site-media/v1/files/import` z veřejného odkazu Google Drive (`uc?export=download&id=…`) – funguje i pro mp4.
   - Editor otevřen přes Claude in Chrome (vestavěný prohlížeč není do Wixu přihlášený).
+- 2026-12-05: Do Flotily (CMS Auta) přidány obytné vozy, přívěs a skútr (Erik „karavany a přívěs přesunout do flotily, skútr Django taky“):
+  Livingstone 2 Sport (Roller Team, Obytný vůz, 39 000 Kč/měs.), Delfin (Bürstner, Obytný vůz, cena na dotaz),
+  X-Line (Lifestyle Camper, Přívěs, cena na dotaz), Django 125i (Peugeot, Skútr, cena na dotaz). Nové typVozidla
+  „Obytný vůz“, „Přívěs“, „Skútr“ – filtry na Flotile se plní z dat samy. konfiguratorVuz vyplněn u karavanů (→ „Spočítej“),
+  Django nemá (→ „Poptat“). Fotky 1280×744 normalizované v prohlížeči (vůz 57 % šířky), sprite flotila-sprite-karavany-skutr.webp
+  → import jako flotila-roller/delfin/django/xline-1280.webp. Neznámé údaje nechány prázdné (s „-“ by se ve filtrech objevila volba „-“).
+  Původní položky v Karavany/Motorky a stránky Karavany/Motorky zatím ponechány (menu jen v editoru).
