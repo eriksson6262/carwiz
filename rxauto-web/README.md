@@ -189,3 +189,12 @@ Detail v `konfigurator/README.md`. Tlačítko „Vybrat auto“ na /dlouhodoby-p
   (1–12 měsíců vždy 7 900/měs.). U vozů s cenaDen se krátký pronájem zastropuje cenou za 1 měsíc (Django 20 dní = 7 900).
   Ve Flotile má Django dál text „od 399 Kč/den“ (Erik) – nesedí s konfigurátorem (990/den, 7 900/měs.).
 - 2026-12-05 21:00: Django ve Flotile změněn na „od 7 900 Kč/měsíc bez DPH“ (Erik), sedí s konfigurátorem.
+
+## Mobilní verze – úpravy v mobilním editoru (7. 12. 2026)
+Pozn.: rxauto.cz je Wix Classic → mobil má vlastní rozložení (320 px), upravuje se v editoru přepnutím na ikonu mobilu.
+Kontrola v Chrome: `?showMobileView=true` (+ `&rc=test-site` pro testovací verzi) v okně širokém ~390 px – jinak custom elementy (konfigurátor, prodej) berou viewport desktopu a vypadají rozbitě, i když na telefonu jsou OK.
+- Hlavička: tlačítko Flexibilní pronájem (#button11) – písmo 12 px jen na mobilu, W 180, X 78 → nepřekrývá logo ani hamburger.
+- Domů: skrytý pruh se silnicí (#column28 ve stripu O nás); repeater „V čem vynikáme“ – položky 150 → 130 px.
+- Flotila: #clearFilter W 165 X 135 (text se nevešel), dropdown Palivo X 20 (zarovnání); karta repeateru – #Image Y 664 H 180, #statusBox/#statusText nahoru, #box2 Y 815, #container1 H 466 → stránka o ~4 000 px kratší, menší mezery mezi auty.
+- Flexibilní pronájem: nadpis „Co budete potřebovat?“ W 280 (lámal se na „potřebo-vat“); text výhod v repeateru zarovnán vlevo (mobilní nastavení – na webu se zatím neprojevilo, text jde z CMS).
+- Nelze z mobilního editoru: pozadí patičky (video s rukama přes formulář), text copyrightu „©2025 … Wix.com“ – jen z desktopu.
