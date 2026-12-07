@@ -182,31 +182,86 @@ for r in cc:
                 pairs.append((dev, r['rid'], [g['gid']], f'v Renteonu {r["CurrencyCode"]}, terminál účtoval {other} (odchylka {dev*100:.1f} %)'))
 stats_cc['P7_jina_mena'] = assign(pairs, 'SPÁROVÁNO – jiná měna')
 
-# Comgate: výplaty Comgate (EUR, CZ účet) vs. CC platby bez páru v GP (od 08/2026), přísné párování
-import itertools
-_bank_tmp = load('fio_all_2026.json')
-_cg = sorted([(datetime.strptime(x['date'], '%d.%m.%Y').date(), x['amount']) for x in _bank_tmp
-              if x['amount'] and x['amount'] > 0 and x['currency'] == 'EUR' and 'comgate' in ' '.join(str(x.get(k) or '') for k in ('counter_name','message')).lower()])
-_cands = sorted([r for r in cc if r['rid'] not in match_cc and r['entity'] == 'CZ' and r['CurrencyCode'] == 'EUR' and r['Amount'] > 0
-                 and r['dt'] >= datetime(2026, 8, 1) and r['dt'] <= GP_END and r['FinanceDocumentSubTypeCode'] != 'APPR'], key=lambda r: r['dt'])
-comgate_hint = {}
-for d, amt in _cg:
-    pool = [r for r in _cands if r['rid'] not in comgate_hint and 0 < (d - r['dt'].date()).days <= 4]
-    found = None
-    for k in (1, 2):
-        for comb in itertools.combinations(pool, k):
-            sm = sum(x['Amount'] for x in comb)
-            if sm > 0 and 0.005 <= (sm - amt) / sm <= 0.025: found = comb; break
-        if found: break
-    if found:
-        for x in found: comgate_hint[x['rid']] = f'výplata Comgate {d.strftime("%d.%m.%Y")} {amt:.2f} EUR'
-stats_cc['comgate_hint'] = len(comgate_hint)
+# Comgate: terminály NEXG0434 (OSR) a NEXG0433 (PRG) – transakce z exportů Comgate (Spark), v Renteonu vedené jako CC
+CG_OFFICE = {'NEXG0434': 'OSR', 'NEXG0433': 'PRG'}
+cg_tx = load('comgate_tx.json')
+for i, t in enumerate(cg_tx):
+    t['cid'] = i; t['dt'] = datetime.strptime(t['paid'], '%Y-%m-%d %H:%M:%S'); t['office'] = CG_OFFICE[t['term']]
+    t['signed'] = t['amt']  # vratky jsou v exportu už záporné
+match_cg = {}   # rid -> cid
+cg_used = {}    # cid -> (rid, how)
+_cg_pool = [r for r in cc if r['rid'] not in match_cc and r['entity'] == 'CZ']
+def _cg_doc_cands(t):
+    k = (t['idk'] or '').strip()
+    if not k: return []
+    names = set()
+    if k.upper().startswith('26-'): names.add(('B', k.upper()))
+    elif k.isdigit():
+        if t['office'] == 'PRG' and len(k) >= 5 and k.startswith('26'): names.add(('D', f'PRG/26/{int(k[2:])}'))
+        names.add(('D', f"{t['office']}/26/{int(k)}")); names.add(('B', f"26-{t['office']}-{int(k)}"))
+    out = []
+    for r in _cg_pool:
+        if r['rid'] in match_cg: continue
+        for typ, nm in names:
+            if (typ == 'D' and r['FinanceDocumentNumber'] == nm) or (typ == 'B' and (r['BookingNumber'] or '').upper() == nm):
+                out.append((typ, r))
+    return out
+# A) podle "ID od klienta" (číslo dokladu / rezervace) + shodná částka
+for t in sorted(cg_tx, key=lambda t: t['dt']):
+    cands = [(typ, r) for typ, r in _cg_doc_cands(t) if r['CurrencyCode'] == t['cur'] and cents(r['Amount']) == cents(t['signed'])]
+    cands.sort(key=lambda x: (x[0] != 'D', abs((x[1]['dt'] - t['dt']).total_seconds())))
+    if cands:
+        typ, r = cands[0]; match_cg[r['rid']] = t['cid']; cg_used[t['cid']] = (r['rid'], 'ID od klienta = ' + ('doklad' if typ == 'D' else 'rezervace'))
+# B) částka + pobočka + datum ±2 dny
+for t in sorted(cg_tx, key=lambda t: t['dt']):
+    if t['cid'] in cg_used: continue
+    cands = [r for r in _cg_pool if r['rid'] not in match_cg and r['OfficeCode'] == t['office'] and r['CurrencyCode'] == t['cur']
+             and cents(r['Amount']) == cents(t['signed']) and abs((r['dt'] - t['dt']).total_seconds()) <= 2 * 86400]
+    if cands:
+        r = min(cands, key=lambda r: abs((r['dt'] - t['dt']).total_seconds()))
+        match_cg[r['rid']] = t['cid']; cg_used[t['cid']] = (r['rid'], 'částka + pobočka + datum ±2 dny')
+# C) ID od klienta sedí, ale částka ne
+for t in sorted(cg_tx, key=lambda t: t['dt']):
+    if t['cid'] in cg_used: continue
+    cands = [(typ, r) for typ, r in _cg_doc_cands(t) if r['CurrencyCode'] == t['cur']]
+    if cands:
+        typ, r = cands[0]; match_cg[r['rid']] = t['cid']
+        cg_used[t['cid']] = (r['rid'], f"ID od klienta sedí, ROZDÍL ČÁSTKY: Renteon {r['Amount']:.2f} vs Comgate {t['signed']:.2f}")
+stats_cc['comgate'] = len(match_cg)
+# platba + vratka stejné částky na Comgate bez záznamu v Renteonu (kauce / storno) – bez dopadu
+_cg_pair = {}
+for t in sorted(cg_tx, key=lambda t: t['dt']):
+    if t['cid'] in cg_used or not t['refund']: continue
+    o = [x for x in cg_tx if x['cid'] not in cg_used and x['cid'] not in _cg_pair and not x['refund'] and x['term'] == t['term']
+         and cents(x['amt']) == -cents(t['amt']) and timedelta(0) <= t['dt'] - x['dt'] <= timedelta(days=14)]
+    if o:
+        x = max(o, key=lambda x: x['dt']); _cg_pair[x['cid']] = t['cid']; _cg_pair[t['cid']] = x['cid']
+_rid_rows = {r['rid']: r for r in cc_all}
+_gp_matched_by_amount = {}
+cg_rows = []
+for t in sorted(cg_tx, key=lambda t: t['dt']):
+    u = cg_used.get(t['cid']); r = _rid_rows[u[0]] if u else None
+    alt = None
+    if not r:
+        # informativně: není ta platba v Renteonu už spárovaná s GP? (dvojí zápis / jiná karta)
+        al = [x for x in cc if x['rid'] in match_cc and x['entity'] == 'CZ' and x['OfficeCode'] == t['office'] and x['CurrencyCode'] == t['cur']
+              and cents(x['Amount']) == cents(t['signed']) and abs((x['dt'] - t['dt']).total_seconds()) <= 3 * 86400]
+        if al: alt = 'stejná částka v Renteonu ' + ', '.join(x['FinanceDocumentNumber'] for x in al) + ' – ta je ale spárovaná s GP'
+    cg_rows.append({'Terminál': t['term'], 'Pobočka': t['office'], 'Datum Comgate': t['dt'], 'ID od klienta': t['idk'] or None,
+                    'Měna': t['cur'], 'Částka': t['signed'], 'Vratka': 'ano' if t['refund'] else None, 'Export': t['src'],
+                    'Doklad Renteon': r['FinanceDocumentNumber'] if r else None, 'Rezervace': r['BookingNumber'] if r else None,
+                    'Částka Renteon': r['Amount'] if r else None, 'Datum Renteon': r['dt'] if r else None,
+                    'Stav': ('SPÁROVÁNO' if 'ROZDÍL' not in u[1] else 'ROZDÍL ČÁSTKY') if u else ('Stržení a vrácení stejné částky – bez dopadu' if t['cid'] in _cg_pair else 'CHYBÍ V RENTEONU'),
+                    'Jak spárováno / poznámka': (u[1] if u else (f"protipoložka {cg_tx[_cg_pair[t['cid']]]['dt']:%d.%m.%Y}" if t['cid'] in _cg_pair else alt))})
 
 cc_rows = []
 for r in cc_all:
     st = match_cc.get(r['rid'])
     if r['rid'] in storno_cc:
         st = ('STORNOVÁNO DOBROPISEM – bez dopadu', [], f"protidoklad {storno_cc[r['rid']]}")
+    if not st and r['rid'] in match_cg:
+        t = cg_tx[match_cg[r['rid']]]; how = cg_used[t['cid']][1]
+        st = ('SPÁROVÁNO – Comgate' if 'ROZDÍL' not in how else 'COMGATE – ROZDÍL ČÁSTKY', [], f"Comgate {t['term']} {t['dt']:%d.%m.%Y %H:%M} {t['signed']:.2f} {t['cur']} ({how})")
     if st:
         status, gids, note = st; gl = [gp[g] for g in gids]
     else:
@@ -219,8 +274,6 @@ for r in cc_all:
             status = 'DOBROPIS NA KARTU – vratka v GP nenalezena'
         elif r['Amount'] < 0:
             status = 'CHYBÍ V GP – vratka z Renteonu nenalezena na terminálu'
-        elif r['rid'] in comgate_hint:
-            status = 'PRAVDĚPODOBNĚ COMGATE (ne GP) – ověřit'; note = comgate_hint[r['rid']]
         else:
             status = 'CHYBÍ V GP'
     cc_rows.append({
@@ -307,6 +360,11 @@ for b in bank:
         if br: b['source'] = 'BROKER'; b['broker'] = br
 
 # ---------------- 2a) Brokeři – měsíční saldo
+CWI_ZAPOCET = {}
+for _d in ('PRG/26/885', 'PRG/26/886', 'PRG/26/887', 'PRG/26/1446', 'PRG/26/1447', 'PRG/26/1448', 'PRG/26/1918', 'PRG/26/1919'):
+    CWI_ZAPOCET[_d] = 'Carwiz International – započteno (kompenzace CZ, e-mail Carwiz 08/2026: EXPEDIA/CARNECT/RENTCARS, celkem 7 291,09 EUR)'
+for _d in ('001/26/170', '001/26/230', '001/26/502', '001/26/609'):
+    CWI_ZAPOCET[_d] = 'Carwiz International – započteno (kompenzace SK CARNECT 640,41 EUR, potvrzeno 21.9.)'
 bt_like = [r for r in pay if r['PaymentTypeCode'] in ('BT', 'TA', 'PD')]
 broker_pay = [r for r in bt_like if broker_of_partner(r['Partner'])]
 direct_pay = [r for r in bt_like if not broker_of_partner(r['Partner'])]
@@ -358,7 +416,8 @@ for r in direct_pay:
     if b: status = 'SPÁROVÁNO'
     elif r['Amount'] < 0: status = 'Vratka/dobropis (neověřuje se proti příjmům)'
     elif r['dt'] > BANK_END: status = 'MIMO OBDOBÍ (prosinec – výpis banky ještě není)'
-    elif (r.get('Client') or '').lower().startswith('carwiz international'): status = 'Carwiz International – v bance nedohledáno (zápočet s franšízou?)'
+    elif (r.get('Client') or '').lower().startswith('carwiz international'):
+        status = CWI_ZAPOCET.get(r['FinanceDocumentNumber'], 'Carwiz International – ZÁPOČET NEDOLOŽEN (v bance ani v kompenzacích nenalezeno)')
     else: status = 'NEDOHLEDÁNO V BANCE'
     direct_rows.append({'Entita': r['entity'], 'Pobočka': r['OfficeCode'], 'Datum platby': r['dt'], 'Typ platby': r['PaymentTypeCode'],
                         'Doklad': r['FinanceDocumentNumber'], 'Rezervace': r['BookingNumber'], 'Partner': r['Partner'], 'Klient': r.get('Client'), 'Zapsal': r.get('UserCharged'),
@@ -570,7 +629,7 @@ results = {
                   'bank_payouts': [brow(b) for b in bank if b['source'] == 'STRIPE' and b['entity'] == 'SK'],
                   'renteon_rows': [{'Datum platby': r['dt'], 'Doklad': r['FinanceDocumentNumber'], 'Rezervace': r['BookingNumber'],
                                     'Partner': r['Partner'], 'Měna': r['CurrencyCode'], 'Částka': r['Amount']} for r in ren_st_sk]},
-    'comgate': [brow(b) for b in comgate],
+    'comgate': [brow(b) for b in comgate], 'cg_rows': cg_rows,
     'unknown_bank_eur': [brow(b) for b in unknown_bank],
     'gp_dups_removed': len(gp_dups), 'gp_card_before_2026': len(gp_card_before),
     'stats_cc': dict(stats_cc),
@@ -593,5 +652,10 @@ print('Stripe bez páru:'); [print(f'  {v:5d}  {k}') for k, v in cnt(stripe_unma
 print('Stripe výplaty:'); [print(f'  {v:5d}  {k}') for k, v in cnt(stripe_payout_rows)]
 print('\nBrokeři:')
 for b in broker_rows: print(f"  {b['Entita']} {b['Broker']:30s} Ren {b['Renteon 2026 celkem (EUR)']:>11,.2f} (led-říj {b['z toho leden–říjen']:>11,.2f}) | Banka {b['Banka leden–listopad (EUR)']:>11,.2f} | diff {b['Banka − Renteon (led–říj)']:>10,.2f}")
-print('\nComgate:', len(comgate), round(sum(b['amount'] for b in comgate), 2))
+print('\nComgate výplaty v bance:', len(comgate), round(sum(b['amount'] for b in comgate), 2))
+print('Comgate tx:'); [print(f'  {v:5d}  {k}') for k, v in cnt(cg_rows)]
 print('GP dups removed:', len(gp_dups))
+
+# dump bank broker receipts for analysis
+json.dump([{'entity': b['entity'], 'broker': b['broker'], 'date': b['dt'].strftime('%Y-%m-%d'), 'amount': b['amount'], 'currency': b['currency'], 'text': b['text'][:120]}
+           for b in bank if b['source'] == 'BROKER'], open('/home/claude/recon/brokers/bank_broker.json', 'w'), ensure_ascii=False)

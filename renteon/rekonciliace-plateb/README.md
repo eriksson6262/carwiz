@@ -33,3 +33,13 @@ python3 build_xlsx.py out.xlsx
 - Brokeři platí hromadně → srovnávat měsíční součty, ne jednotlivé rezervace. Názvy v bance: eTrawler = CarTrawler, Voyage Reduc = BSP Auto (předpoklad).
 - Comgate (od 25.08.2026) nemá v Renteonu typ platby; souvislost s „chybějícími" kartami testovat přísně a s kontrolním vzorkem (posunutá data), volné subset-sum testy dávají falešné shody.
 - SK Stripe je samostatný účet (výplaty na Fio SK) – pro detailní kontrolu je potřeba připojit ho do Stripe MCP.
+
+## Aktualizace 12/2026
+- **Comgate** (terminály NEXG0434 = OSR, NEXG0433 = PRG): transakce z exportů Comgate ve Sparku → `data/comgate_tx.json`
+  (paid, term, idk = „ID od klienta", cur, amt – vratky záporně, refund). Párování v `recon.py` po GP:
+  1) ID od klienta = číslo dokladu (OSR/26/n, PRG/26/n bez prefixu „26") nebo rezervace + shodná částka,
+  2) částka + pobočka ±2 dny, 3) ID sedí, částka ne. Platba + vratka stejné částky = bez dopadu.
+- **Carwiz International**: doklady doložené kompenzací jsou v `CWI_ZAPOCET` (recon.py), ostatní = ZÁPOČET NEDOLOŽEN.
+- **Brokeři položkově** – `build_brokers.py`: Booking SPS (`brokers/booking_sps_rcN.xlsx`, příloha e-mailů spsautomailtherobot@booking.com),
+  CarTrawler Kefron remittance (CSV v e-mailech no-reply@kefronpaperless.com, zatím ručně přepsané do skriptu), drobní brokeři doklad × banka.
+- Pořadí: `python3 recon.py && python3 -I build_brokers.py && python3 build_xlsx.py out.xlsx && recalc.py out.xlsx`
