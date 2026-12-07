@@ -8,6 +8,40 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 
 R = json.load(open('/home/claude/recon/results.json'))
+
+# ---- ověření „chybějících" plateb podle ústřižků z terminálů (slips/final_status.py → brokers/missing_verified.json)
+import os
+MV = json.load(open('/home/claude/recon/brokers/missing_verified.json')) if os.path.exists('/home/claude/recon/brokers/missing_verified.json') else []
+VLAB = {'NALEZENO': 'SPÁROVÁNO – dle ústřižku / karty (chyba zápisu v Renteonu)',
+        'NALEZENO – JINÁ ČÁSTKA': 'ROZDÍL ČÁSTKY – v GP/Comgate jiná částka',
+        'PŘEDAUTORIZACE NEDOKONČENA': 'PŘEDAUTORIZACE NEDOKONČENA – peníze nestrženy',
+        'ČEKÁ – prosincový výpis': 'ČEKÁ – platba 30.11., přijde v prosincovém výpisu GP',
+        'VRATKA NEDOLOŽENA': 'DOBROPIS NA KARTU – vratka v GP nenalezena',
+        'VRATKA NEPROBĚHLA': 'VRATKA NEPROBĚHLA – peníze zůstaly RX Auto',
+        'BEZ DOPADU': 'Platba + vratka jen v Renteonu – bez dopadu',
+        'CHYBÍ': 'CHYBÍ V GP'}
+_mv = {(m['Entita'], m['Doklad']): m for m in MV}
+_used_gp, _used_cg = set(), {}
+for m in MV:
+    for t in (m['GP/Comgate transakce'] or '').split(';'):
+        p = t.split()
+        if not p: continue
+        if p[0] == 'GP': _used_gp.add((p[1] + ' ' + p[2], p[4].lstrip('*') if len(p) == 6 else None, round(float(p[-1]), 2)))
+        else: _used_cg[(p[1] + ' ' + p[2], round(float(p[-1]), 2))] = m['Doklad']
+for r in R['cc_rows']:
+    m = _mv.get((r['Entita'], r['Doklad']))
+    if not m: continue
+    r['Stav'] = VLAB[m['Ověřený stav']]
+    r['Poznámka'] = m['Zjištění'] + (f" Přijato: {m['GP/Comgate transakce']}." if m['GP/Comgate transakce'] else '')
+    if m['GP/Comgate transakce']: r['GP částka'] = m['Přijato (GP/Comgate)']
+R['gp_unmatched'] = [g for g in R['gp_unmatched'] if (g['Datum'][:16], g['Karta'], round(g['Částka'], 2)) not in _used_gp]
+for g in R['gp_all_rows']:
+    if (g['Datum'][:16], g['Karta'], round(g['Částka'], 2)) in _used_gp: g['Spárováno s Renteonem'] = 'ano (dle ústřižku/karty)'
+for c in R['cg_rows']:
+    k = (c['Datum Comgate'][:16], round(c['Částka'], 2))
+    if k in _used_cg and not c.get('Doklad Renteon'):
+        c['Doklad Renteon'] = _used_cg[k]; c['Stav'] = 'SPÁROVÁNO – dle ústřižku (v Renteonu jiná částka/datum)'
+
 OUT = sys.argv[1] if len(sys.argv) > 1 else '/home/claude/recon/Rekonciliace_plateb_2026.xlsx'
 
 F = 'Arial'
@@ -34,7 +68,7 @@ def classify(status):
     if s.startswith('SPÁROVÁNO') or s.startswith('DORAZILO') or s.startswith('ZAPLACENO') or 'ZAPOČTENO' in s: return 'G'
     if s.startswith('ČEKÁ') or s.startswith('RABAT'): return 'X'
     if 'MIMO OBDOBÍ' in s or 'BEZ DOPADU' in s or 'TESTOVACÍ' in s or 'PŘED OBDOBÍM' in s or 'NEOVĚŘUJE' in s: return 'X'
-    if 'CHYBÍ' in s or 'BEZ ZÁZNAMU' in s or 'NEDOHLEDÁNO' in s or 'BEZ REZERVACE' in s or 'PLATBA TAM CHYBÍ' in s: return 'R'
+    if 'NESTRŽENY' in s or 'CHYBÍ' in s or 'BEZ ZÁZNAMU' in s or 'NEDOHLEDÁNO' in s or 'BEZ REZERVACE' in s or 'PLATBA TAM CHYBÍ' in s: return 'R'
     return 'A'
 
 STYLE = {'G': (GRN, GRN_F), 'R': (RED, RED_F), 'A': (AMB, AMB_F), 'X': (GRY, GRY_F)}
@@ -117,8 +151,11 @@ miss_rows = sorted([r for r in R['cc_rows'] if r['Stav'] in MISS_ST], key=lambda
 MR = [{'Zapsal (Renteon)': r['Zapsal (Renteon)'], 'Entita': r['Entita'], 'Datum platby': r['Datum platby'], 'Smlouva / rezervace': r['Rezervace'], 'Klient': r.get('Klient'),
        'Doklad': r['Doklad'], 'Typ dokladu': r['Typ dokladu'], 'Měna': r['Měna'], 'Částka': r['Částka'], 'Karta (posl. 4)': r['Karta Renteon (posl.4)'], 'Autorizace v Renteonu': r['Autorizace'],
        'Stav': r['Stav'], 'Poznámka': r['Poznámka']} for r in miss_rows]
-ws_mr, mr_cols = table('Chybejici platby smlouvy', MR, widths={'Poznámka': 70, 'Stav': 34, 'Klient': 28})
-json.dump(MR, open('/home/claude/recon/brokers/missing_by_contract.json', 'w'), ensure_ascii=False, default=str)
+MVR = [{k: v for k, v in m.items() if k not in ('Stav', 'Poznámka')} | {'Původní stav': m['Stav']} for m in sorted(MV, key=lambda m: (m['Zapsal (Renteon)'] or '', m['Datum platby']))] if MV else MR
+ws_mr, mr_cols = table('Chybejici platby smlouvy', MVR, status_col='Ověřený stav' if MV else 'Stav', widths={'Zjištění': 90, 'Ověřený stav': 26, 'Klient': 28, 'GP/Comgate transakce': 44, 'Původní stav': 24})
+for i in range(2, len(MVR) + 2):
+    for j in range(1, len(mr_cols) + 1): ws_mr.cell(row=i, column=j).alignment = Alignment(wrap_text=True, vertical='top')
+if not MV: json.dump(MR, open('/home/claude/recon/brokers/missing_by_contract.json', 'w'), ensure_ascii=False, default=str)
 ws_gr, gr_cols = table('GP vratky a zapocty', R['gp_refunds'], widths={'Zápočet': 48, 'Stav': 40})
 ws_cw, cw_cols = table('Carwiz International', CWI, widths={'Doklad / text': 70, 'Stav': 60, 'Typ': 44})
 ws_bn, bn_cols = table('Brokeri nezaplaceno', BI['items'], widths={'Co dělat': 80, 'Důvod (broker)': 40, 'Stav': 30, 'Období': 26, 'Náš doklad': 18})
@@ -252,6 +289,12 @@ lines = [
     ('Karty Renteon-GP', 'STORNOVÁNO DOBROPISEM – bez dopadu', False, 'X', 'Účet zrušený dobropisem (APPR) na stejnou částku – peníze se nečekaly'),
     ('Karty Renteon-GP', 'DOBROPIS NA KARTU – vratka v GP nenalezena', False, 'A', 'Dobropis s vratkou na kartu, na terminálu vratka není (vráceno jinak?)'),
     ('Karty Renteon-GP', 'CHYBÍ V GP – vratka z Renteonu nenalezena na terminálu', False, 'R', 'Vratka v Renteonu, na terminálu není'),
+    ('Karty Renteon-GP', 'SPÁROVÁNO – dle ústřižku', True, 'G', 'Původně „chybí v GP" – podle ústřižku z terminálu / karty nalezeno (v Renteonu jiná karta, datum nebo překlep v částce)'),
+    ('Karty Renteon-GP', 'ROZDÍL ČÁSTKY – v GP/Comgate jiná částka', False, 'A', 'Platba v GP/Comgate je, ale s jinou částkou (rozdíl ve sloupci Poznámka a na listu Chybejici platby smlouvy)'),
+    ('Karty Renteon-GP', 'PŘEDAUTORIZACE NEDOKONČENA – peníze nestrženy', False, 'R', 'Na ústřižku jen předautorizace, dokončení chybí – zákazníkovi nic nestrženo'),
+    ('Karty Renteon-GP', 'ČEKÁ – platba 30.11.', True, 'X', 'Listopadový výpis GP končí 29.11. – ověřit v prosincovém výpisu'),
+    ('Karty Renteon-GP', 'VRATKA NEPROBĚHLA – peníze zůstaly RX Auto', False, 'A', 'Dobropis v Renteonu, ale na terminálu jen zrušená předautorizace'),
+    ('Karty Renteon-GP', 'Platba + vratka jen v Renteonu – bez dopadu', False, 'X', 'Platba i vratka jen v Renteonu, vzájemně se ruší'),
     ('Karty Renteon-GP', 'MIMO OBDOBÍ (prosinec – výpis GP ještě není)', False, 'X', 'Prosinec – nelze ověřit'),
     ('KARTY – GP transakce bez Renteonu', None),
     ('GP bez Renteonu', 'PLATBA KARTOU BEZ ZÁZNAMU V RENTEONU', False, 'R', 'Peníze přišly kartou, v Renteonu jako CC nejsou (jiný typ/kauce/chyba)'),
@@ -346,8 +389,10 @@ oth_rng = f'{min(_oth):.0f}–{max(_oth):.0f} %' if _oth else ''
 miss_pre = [x for x in miss if x['Měsíc'] < '2026-08']
 miss_bts = [x for x in miss if x['Pobočka'] == 'BTS']
 findings = [
-    ('R', f'Karetní platby zapsané v Renteonu, které nejsou v GP: {len(miss)} plateb, {miss_eur:,.0f} € + {miss_czk:,.0f} Kč (po vyrušení {sum(1 for x in cc if x["Stav"].startswith("STORNO"))} položek stornovaných dobropisem). Trend roste: leden {sum(1 for x in miss if x["Měsíc"]=="2026-01")} → listopad {sum(1 for x in miss if x["Měsíc"]=="2026-11")}, {sum(1 for x in miss if x["Měsíc"]>="2026-08")} z {len(miss)} je ze srpna–listopadu. '
-          f'Platby přes Comgate jsou už odečtené (spárováno {sum(1 for x in cc if x["Stav"]=="SPÁROVÁNO – Comgate")}). Ze zbytku je {len(miss_pre)} z období před Comgate (do července) a {len(miss_bts)} ze SK. Příčinu z dat neumím určit – list „Karty Renteon-GP", filtr Stav = CHYBÍ V GP.'),
+    ('R', (lambda C: f'Karetní platby „chybí v GP" ověřené podle ústřižků z terminálu v přílohách rezervací ({sum(1 for m in MV if m["Ústřižků v Renteonu"])} ze {len(MV)} rezervací má ústřižky): '
+          f'{C["NALEZENO"]} plateb v GP/Comgate JE (v Renteonu karta z předautorizace, jiné datum nebo překlep v částce), {C["NALEZENO – JINÁ ČÁSTKA"]} je s jinou částkou, {C["ČEKÁ – prosincový výpis"]} z 30.11. čeká na prosincový výpis, '
+          f'{C["PŘEDAUTORIZACE NEDOKONČENA"]} jsou jen nedokončené předautorizace (peníze nestrženy), {C["VRATKA NEDOLOŽENA"] + C["VRATKA NEPROBĚHLA"]} vratky neproběhly, {C["CHYBÍ"]} plateb opravdu chybí. '
+          f'Skutečně chybí {sum(m["Skutečně chybí"] or 0 for m in MV if m["Měna"]=="EUR"):,.2f} € + {sum(m["Skutečně chybí"] or 0 for m in MV if m["Měna"]=="CZK"):,.0f} Kč (vč. rozdílů částek). List „Chybejici platby smlouvy".')(Counter(m['Ověřený stav'] for m in MV)) if MV else ''),
     ('R', (f'Uživatel {u_top[0][0]}: {u_top[0][1]} z {u_top[0][2]} jeho karetních plateb ({100*u_top[0][1]/u_top[0][2]:.0f} %) v GP není, u ostatních (s ≥ 30 platbami) je podíl {oth_rng}. Do pole autorizace vyplňuje „1", „0", „!". List „Zamestnanci".' if u_top else '')),
     ('R', f'Vratky na kartu bez dokladu v Renteonu: {len(gp_ref)} vratek, {-sum(x["Částka"] for x in gp_ref if x["Měna"]=="EUR"):,.0f} € + {-sum(x["Částka"] for x in gp_ref if x["Měna"]=="CZK"):,.0f} Kč. '
           'Mezi nimi SK terminál 22.07.2026 15:45–15:58 – série vratek po 800 €. Část jsou kauce vrácené později (protipoložka mimo 45 dní), ale každou je potřeba dohledat.'),

@@ -59,3 +59,11 @@ python3 build_xlsx.py out.xlsx
 - Comgate krok D: stejný čas ±20 min, jiná částka → „COMGATE – ROZDÍL ČÁSTKY". Platba + vratka téže částky v rezervaci bez GP → „Zrušeno v Renteonu".
 - Booking REB25 = rabat za předchozí rok (smluvní srážka), ne dluh.
 - Výstup „Chybejici platby smlouvy" (list + samostatné XLSX) – po zaměstnancích a smlouvách.
+
+## Ověření „chybějících" karetních plateb podle ústřižků (`ustrizky/`)
+1. V Chrome (Renteon CZ `/cs/api`, SK `/en/api`, přes Angular `$http`): `financeDocument/{id}` → BookingId → `booking/GetAttachedDocuments` → stáhnout fotky ústřižků (JSON s base64) do ~/Downloads.
+2. `prep.py` + tesseract (psm 6/4/11) → `ocr/`, `parse_slips.py` → pole (terminál, karta, čas, částka).
+3. `rematch.py` – 2. kolo párování: karta + částka s tolerancí překlepu, jiné datum, rozdělené platby, platby 30.11. (GP výpis končí 29.11.).
+4. `slipconfirm.py` – potvrzení podle OCR ústřižku (karta/čas/terminál), `sheet.py` – náhledy ústřižků po dokladech pro ruční kontrolu.
+5. `final_status.py` – ruční závěry z prohlídky ústřižků + finální stav → `brokers/missing_verified.json`; `build_xlsx.py` ho promítne do všech listů, `build_missing.py` udělá samostatný výpis po smlouvách.
+Typické chyby v Renteonu: zapsaná karta z předautorizace místo karty, kterou se platilo; datum zápisu ≠ datum platby; překlep v číslicích; předautorizace zapsaná jako platba a nikdy nedokončená.
