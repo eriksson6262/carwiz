@@ -341,6 +341,10 @@ for r in cs:
     if r['amount'] <= 0: continue
     bank.append({'acct': 'CZ_CS_CZK', 'entity': 'CZ', 'dt': datetime.strptime(r['date'], '%d.%m.%Y'), 'amount': r['amount'],
                  'currency': 'CZK', 'name': r['text'][:60].strip(' |'), 'vs': r['vs'], 'text': r['text'], 'ref': r['source_file']})
+for r in load('cs_eur_2026.json'):   # ČS EUR 2211702263 (výpisy 01–10/2026, listopad chybí)
+    if r['amount'] <= 0 or r['type'].startswith('Vratka platby kartou'): continue
+    bank.append({'acct': 'CZ_CS_EUR', 'entity': 'CZ', 'dt': datetime.strptime(r['date'], '%d.%m.%Y'), 'amount': r['amount'],
+                 'currency': 'EUR', 'name': r['name'], 'vs': None, 'text': (r['name'] + ' ' + r['detail'])[:200], 'ref': r['source_file']})
 for i, b in enumerate(bank): b['bid'] = i
 
 def bank_source(b):

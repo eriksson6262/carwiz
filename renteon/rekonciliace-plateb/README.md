@@ -54,3 +54,4 @@ python3 build_xlsx.py out.xlsx
 - Faktury Carwiz → RX: PDF v e-mailech accounting@carwiz.rent („<měsíc> Invoice 2026"), čísla N/VVP1/10001 (CZ i SK zvlášť); parsování `pdftotext -layout` → `brokers/cwi_invoices.json`.
 - Kompenzace posílá Carwiz e-mailem (Anđa Hincak / Bruno Gajski): 04/2026, 05/2026, 08/2026, 10/2026 – seznam našich dokladů (Expedia/Carnect/Rentcars/Yolcu/BookingAgora) → `CWI_ZAPOCET` v recon.py, `build_cwi.py` páruje faktury × kompenzace × platby (účet Carwiz HR79 2360 0001 1026 5546 9).
 - Booking RC 12_24 je chyba Bookingu – ignorovat.
+- ČS EUR 2211702263 (PDF výpisy) → `parse_cs_eur.py` → `data/cs_eur_2026.json`; odtud platba Carwizu 21.4. (OTP HR96…), jinak jen platby EUR zákazníků.

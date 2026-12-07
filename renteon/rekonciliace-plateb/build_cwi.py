@@ -6,8 +6,8 @@ fio = json.load(open(D + 'data/fio_all_2026.json'))
 SETTLE = {  # jejich faktura -> čím uhrazena (z plateb a kompenzačních e-mailů)
  ('CZ', '7/VVP1/10001'): 'platba 5.2. 2 316,80 + zbytek 2 213,92 kompenzace 04/2026 (PRG/26/153 2 202,76 + dobropis 11,16)',
  ('CZ', '1020/VVP1'): 'platba 5.2. (265,96)',
- ('CZ', '103/VVP1/10001'): 'kompenzace 04/2026 (3 391,66) + doplatek 8 313,41 – PLATBU NEVIDÍM v Fio CZ ani ČS',
- ('CZ', '236/VVP1/10001'): 'kompenzace 04/2026 + doplatek 8 313,41 (viz výše)', ('CZ', '327/VVP1/10001'): 'kompenzace 04/2026 + doplatek 8 313,41 (viz výše)',
+ ('CZ', '103/VVP1/10001'): 'kompenzace 04/2026 (3 391,66) + platba 21.4. z ČS EUR 7 656,19 (zbytek 657,22 v kompenzaci 05/2026)',
+ ('CZ', '236/VVP1/10001'): 'kompenzace 04/2026 + platba 21.4. z ČS EUR', ('CZ', '327/VVP1/10001'): 'kompenzace 04/2026 + platba 21.4. z ČS EUR',
  ('CZ', '416/VVP1/10001'): 'kompenzace 05/2026 (1 326,62) + platba 25.5. 2 414,53',
  ('CZ', '502/VVP1/10001'): 'platba 23.6. 3 206,38 + zbytek 1 727,59 v kompenzaci 08/2026',
  ('CZ', '600/VVP1/10001'): 'kompenzace 08/2026 (4 380,83) + platba 19.8. 12 995,67', ('CZ', '693/VVP1/10001'): 'kompenzace 08/2026 + platba 19.8.',
@@ -37,8 +37,10 @@ for x in fio:
         dt = '-'.join(reversed(x['date'].split('.')))
         rows.append({'Entita': 'SK' if x['account_label'].startswith('SK') else 'CZ', 'Typ': 'Platba RX → Carwiz International', 'Datum': dt,
                      'Doklad / text': ((x.get('message') or '') + ' ' + (x.get('note') or '')).strip()[:100] or 'CARWIZ', 'Částka': x['amount'], 'Měna': 'EUR', 'Stav': 'SPÁROVÁNO – ' + PAY.get(dt, '?')})
-rows.append({'Entita': 'CZ', 'Typ': 'Platba RX → Carwiz International', 'Datum': '2026-04/05', 'Doklad / text': 'doplatek kompenzace 04/2026 = 11 705,07 − 3 391,66', 'Částka': -8313.41, 'Měna': 'EUR',
-             'Stav': 'NEDOHLEDÁNO V BANCE – podle IOS z 20.5. je uhrazeno, ve výpisech Fio CZ/ČS ji nevidím (jiný účet?)'})
+for x in json.load(open(D + 'data/cs_eur_2026.json')):
+    if x['amount'] < 0 and 'Carwiz' in (x['name'] + x['detail']):
+        rows.append({'Entita': 'CZ', 'Typ': 'Platba RX → Carwiz International', 'Datum': '-'.join(reversed(x['date'].split('.'))), 'Doklad / text': 'ČS EUR 2211702263 → OTP HR96 2407 0001 1006 8885 0',
+                     'Částka': x['amount'], 'Měna': 'EUR', 'Stav': 'SPÁROVÁNO – doplatek kompenzace 04/2026 (11 705,07 − 3 391,66 = 8 313,41; zaplaceno 7 656,19, zbytek 657,22 v kompenzaci 05/2026)'})
 rows.sort(key=lambda r: (r['Entita'], r['Typ'], r['Datum']))
 json.dump(rows, open(D + 'brokers/cwi.json', 'w'), ensure_ascii=False)
 for ent in ('CZ', 'SK'):

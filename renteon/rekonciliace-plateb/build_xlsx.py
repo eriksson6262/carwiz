@@ -357,7 +357,7 @@ findings = [
           'CHYBÍ ZÁPOČET: PRG/26/296 2 282,48 € (Carwiz 20.4. psal, že fakturu nemá) a u PRG/26/2801 započetli za Expedii červenec jen 2 654,02 z 4 013,24 (rozdíl 1 359,22 €). '
           'Otevřené zůstává: jejich faktury CZ 998 + 1036 + 1142 = 8 135,67 €, SK 999 + 1053 + 1143 = 2 925,60 €; naše pohledávky CZ 13 510,95 € (vč. 296 a rozdílu 2801), SK 531,96 €. '
           'Saldo: CZ Carwiz dluží nám ~5 375 €, SK dlužíme my 2 394 €. IOS z 24.11. naše pohledávky neobsahuje – neodsouhlasovat. '
-          'Doplatek dubnové kompenzace 8 313,41 € nevidím v žádném z dodaných výpisů (Fio CZ, ČS), Carwiz ho ale vede jako uhrazený → nejspíš z jiného účtu.'),
+          'Doplatek dubnové kompenzace odešel 21.4. z ČS EUR (7 656,19 €, zbytek 657,22 € v květnové kompenzaci).'),
     ('G', f'GP vratky: GP vratku/chargeback odečítá z dalších příjmů (řádky D). U {sum(1 for x in R["gp_refunds"] if "částech" in x["Zápočet"])} vratek je zápočet rozpadlý na části, součet D sedí přesně na vratku u všech; zbytek odečten v téže dávce. Výplaty proto sedí (1 062/1 062). Bez dokladu v Renteonu je {sum(1 for x in R["gp_refunds"] if x["Stav"].startswith("BEZ"))} z {len(R["gp_refunds"])} vratek/chargebacků (z toho chargebacky C bez dobropisu {-sum(x["Částka"] for x in R["gp_refunds"] if x["Typ"]=="chargeback" and x["Stav"].startswith("BEZ") and x["Měna"]=="CZK"):,.0f} Kč + {-sum(x["Částka"] for x in R["gp_refunds"] if x["Typ"]=="chargeback" and x["Stav"].startswith("BEZ") and x["Měna"]=="EUR"):,.0f} € – peníze ztracené, v Renteonu vedené jako zaplacené). List „GP vratky a zapocty".'),
     ('A', f'SK Stripe: {sk_st["renteon_n"]} plateb za {sk_st["renteon_sum"]:,.2f} € v Renteonu, na Fio SK přišly 4 výplaty ze SK Stripe účtu ({sum(x["Částka"] for x in sk_st["bank_payouts"]):,.2f} €). SK Stripe účet není připojený – jednotlivé platby nelze ověřit.'),
     ('G', 'Výplaty GP → banka: všech 1 062 výplat v období dorazilo na správný účet (SK přichází ve 2 převodech). Výplaty Stripe → banka: 12/12 dorazilo. Stripe CZ: 354 z 354 kladných plateb v Renteonu nalezeno ve Stripe.'),
@@ -390,6 +390,7 @@ src = [
     ('Renteon SK – Finance documents (Payments)', f'{R["counts"]["renteon_sk"]} plateb', 'export od Erika 07.12.2026 (druhá verze; první obsahovala CZ data)'),
     ('Global Payments – PDF výpisy', f'82 PDF, 5 merchantů, {R["counts"]["gp_card_in"]} karetních transakcí v období', 'kontrola: součet karetních transakcí vs. souhrn v každém PDF (tabulka níže)'),
     ('Fio CZ CZK 2501438835, Fio CZ EUR 2801438837, Fio SK 2702688339', 'CSV výpisy 01–11/2026', 'všechny příjmy načteny'),
+    ('Česká spořitelna EUR 2211702263', 'PDF výpisy 01–10/2026 (listopad chybí)', 'kontrola: Celkem přišlo sedí ve všech 9 výpisech; u odchozích chybí v parsování jen drobné bankovní poplatky (do 1,50 €/měsíc)'),
     ('Česká spořitelna 6534456309 (výplaty GP v CZK)', '11 PDF výpisů 01–11/2026', 'kontrola: součet příjmů = „Celkem přišlo" ve všech 11 výpisech'),
     ('Stripe CZ (acct …O9PO)', f'{R["counts"]["stripe_succeeded_2026"]} úspěšných plateb 2026 + výplaty', 'Stripe API'),
 ]
