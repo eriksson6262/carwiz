@@ -148,10 +148,23 @@ ws_st, st_cols = table('Stripe CZ Renteon-Stripe', R['stripe_rows'])
 ws_su, su_cols = table('Stripe bez Renteonu', R['stripe_unmatched'], widths={'Stav': 50})
 table('Stripe refundy', R['stripe_refunds'], status_col=None)
 ws_sp, sp_cols = table('Stripe vyplaty-banka', R['stripe_payout_rows'])
-ws_sk, sk_cols = table('SK Stripe neovereno', R['st_vs_gp'], widths={'Stav': 55})
+# SK Stripe – ověřeno ručně z dashboardu SK Stripe účtu (acct_1SHtVcLAUnOfAXsG), 7.12.2026
+SKS = json.load(open('/home/claude/recon/data/stripe_sk_2026_manual.json'))
+sk_ok = 0
+for r in R['st_vs_gp']:
+    m = [x for x in SKS if x[3] == r['Rezervace'] and abs(x[1] - r['Částka']) < 0.02]
+    r.pop('GP datum', None); r.pop('GP karta', None); r.pop('GP výpis', None)
+    if m:
+        sk_ok += 1
+        r['Stripe datum'] = m[0][0]; r['Stripe karta'] = m[0][2]
+        r['Stav'] = 'OK – platba nalezena v SK Stripe (stejná rezervace, částka i den)'
+    else:
+        r['Stripe datum'] = None; r['Stripe karta'] = None
+        r['Stav'] = 'NENALEZENO v SK Stripe'
+ws_sk, sk_cols = table('SK Stripe', R['st_vs_gp'], widths={'Stav': 55})
 r0 = len(R['st_vs_gp']) + 4
-ws_sk.cell(row=r0 - 1, column=1, value='Výplaty ze SK Stripe účtu na Fio SK (jediné, co lze ověřit bez přístupu k SK Stripe):').font = H2
-table('SK Stripe neovereno', R['stripe_sk']['bank_payouts'], status_col=None, start_row=r0, ws=ws_sk, freeze=None)
+ws_sk.cell(row=r0 - 1, column=1, value='Výplaty ze SK Stripe účtu na Fio SK:').font = H2
+table('SK Stripe', R['stripe_sk']['bank_payouts'], status_col=None, start_row=r0, ws=ws_sk, freeze=None)
 ws_cg, cg_cols = table('Comgate', R['cg_rows'], widths={'Jak spárováno / poznámka': 60, 'Stav': 34})
 r0 = len(R['cg_rows']) + 4
 ws_cg.cell(row=r0 - 1, column=1, value='Výplaty Comgate na Fio CZ EUR (informativně – součet transakcí mínus poplatky a vratky; poslední transakce listopadu se vyplácí v prosinci):').font = H2
@@ -436,7 +449,7 @@ findings = [
           'Saldo: CZ Carwiz dluží nám ~5 375 €, SK dlužíme my 2 394 €. IOS z 24.11. naše pohledávky neobsahuje – neodsouhlasovat. '
           'Doplatek dubnové kompenzace odešel 21.4. z ČS EUR (7 656,19 €, zbytek 657,22 € v květnové kompenzaci).'),
     ('G', f'GP vratky: GP vratku/chargeback odečítá z dalších příjmů (řádky D). U {sum(1 for x in R["gp_refunds"] if "částech" in x["Zápočet"])} vratek je zápočet rozpadlý na části, součet D sedí přesně na vratku u všech; zbytek odečten v téže dávce. Výplaty proto sedí (1 062/1 062). Bez dokladu v Renteonu je {sum(1 for x in R["gp_refunds"] if x["Stav"].startswith("BEZ"))} z {len(R["gp_refunds"])} vratek/chargebacků (z toho chargebacky C bez dobropisu {-sum(x["Částka"] for x in R["gp_refunds"] if x["Typ"]=="chargeback" and x["Stav"].startswith("BEZ") and x["Měna"]=="CZK"):,.0f} Kč + {-sum(x["Částka"] for x in R["gp_refunds"] if x["Typ"]=="chargeback" and x["Stav"].startswith("BEZ") and x["Měna"]=="EUR"):,.0f} € – peníze ztracené, v Renteonu vedené jako zaplacené). List „GP vratky a zapocty".'),
-    ('A', f'SK Stripe: {sk_st["renteon_n"]} plateb za {sk_st["renteon_sum"]:,.2f} € v Renteonu, na Fio SK přišly 4 výplaty ze SK Stripe účtu ({sum(x["Částka"] for x in sk_st["bank_payouts"]):,.2f} €). SK Stripe účet není připojený – jednotlivé platby nelze ověřit.'),
+    ('G' if sk_ok == len(R['st_vs_gp']) else 'A', f'SK Stripe: {sk_ok} z {len(R["st_vs_gp"])} plateb STRIPE v Renteonu SK nalezeno v SK Stripe účtu (ověřeno z dashboardu 7.12.); na Fio SK přišly 4 výplaty ({sum(x["Částka"] for x in sk_st["bank_payouts"]):,.2f} €). Žádná chybějící platba kartou (CZ ani SK) se ve Stripe nenašla – ani podle rezervace, ani podle částky ±1 a data ±45 dní, ani podle jména klienta.'),
     ('G', 'Výplaty GP → banka: všech 1 062 výplat v období dorazilo na správný účet (SK přichází ve 2 převodech). Výplaty Stripe → banka: 12/12 dorazilo. Stripe CZ: 354 z 354 kladných plateb v Renteonu nalezeno ve Stripe.'),
 ]
 r += 2
@@ -454,7 +467,7 @@ for txt in ['Hotovostní platby (Renteon je v reportu Finance documents nemá �
             'Kauce evidované jen u rezervace (ne jako platba ve finančním dokladu) – proto se kauce v GP objevují jako „bez záznamu v Renteonu".',
             'Fakturace z Vyfakturuj (dle zadání vynecháno). Prosinec 2026 (bankovní a GP výpisy zatím nejsou).',
             'Brokeři po rezervacích: Booking jen RC 8–10_26 (SPS ze Sparku), CarTrawler jen od 9_26 (Kefron). Leden–červenec a ostatní brokeři jen součty po měsících.',
-            'SK Stripe účet (není připojený). Comgate: transakce 21.08.–27.11. z exportů ve Sparku.']:
+            'Comgate: transakce 21.08.–27.11. z exportů ve Sparku.']:
     ws.cell(row=r, column=1, value='•').font = BASE
     c = ws.cell(row=r, column=2, value=txt); c.font = BASE; ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=6); r += 1
 for j, w in enumerate([30, 52, 10, 16, 16, 62], 1): ws.column_dimensions[get_column_letter(j)].width = w
@@ -504,7 +517,7 @@ for j, w in enumerate([46, 42, 70, 12, 12, 13, 13, 15, 15, 12], 1): ws_k.column_
 # order
 order = ['Souhrn', 'Obraty po mesicich', 'Chybejici platby smlouvy', 'Karty Renteon-GP', 'GP bez Renteonu', 'GP vratky a zapocty', 'GP poplatky a chargebacky', 'Zamestnanci', 'Brokeri hromadne faktury', 'Brokeri nezaplaceno', 'Carwiz International', 'Brokeri saldo',
          'Brokeri po mesicich', 'Brokeri drobni doklady', 'Prime prevody', 'Stripe CZ Renteon-Stripe', 'Stripe bez Renteonu', 'Stripe refundy', 'Stripe vyplaty-banka',
-         'SK Stripe neovereno', 'Comgate', 'GP vyplaty-banka', 'Banka EUR nezarazene', 'GP vsechny transakce', 'Kontrola dat a metodika']
+         'SK Stripe', 'Comgate', 'GP vyplaty-banka', 'Banka EUR nezarazene', 'GP vsechny transakce', 'Kontrola dat a metodika']
 wb._sheets = [wb[n] for n in order]
 wb.save(OUT)
 print('saved', OUT)

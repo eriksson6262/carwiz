@@ -71,3 +71,8 @@ Typické chyby v Renteonu: zapsaná karta z předautorizace místo karty, kterou
 **Pozor (zjištěno 7. 12.):** přílohy v Renteonu jsou u jednotlivých *verzí* rezervace – stahovat ze všech verzí (`booking/getSimpleList` s `SearchText`=číslo rezervace → každé `Id` → `GetAttachedDocuments`). Fotky bývají i HEIC/DNG (pillow-heif, z DNG vytáhnout vložený JPEG).
 Předautorizace se často dokončuje (PREAUTH COMPLETION) až při vrácení vozu, o dny až týdny později – párovat stejnou kartou do 60 dní před zápisem v Renteonu.
 Převody (TA/BT) nedohledané v bance ověřit i proti GP: často jde o platbu kartou zapsanou jako převod, nebo o druhý zápis téže karetní platby.
+
+## Stripe SK a platební odkazy (12/2026)
+- SK Stripe (acct_1SHtVcLAUnOfAXsG) není v konektoru – platby se opíšou z dashboardu (Chrome, přepínač účtu → RX AUTO SK) do `data/stripe_sk_2026_manual.json` `[datum, částka, karta, rezervace, klient, stav]`; build_xlsx je páruje na Renteon STRIPE podle rezervace + částky (list „SK Stripe“).
+- Stripe platby z Renteonu nesou metadata `BookingId`, `BookingNumber`, `TenantId` – Renteon pak doklad založí sám.
+- Doplatky (chargebacky po dobropisu) posílat **odkazem z Renteonu**: rezervace → Odkazy → „Odkaz na online platbu“ (`online-checkin…/payment?Id=…`), částka = TotalLeftForPayment. Po zaplacení Renteon vystaví doklad automaticky. Ruční Stripe Payment Links doklad v Renteonu nezaloží.
