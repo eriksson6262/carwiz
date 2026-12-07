@@ -55,3 +55,7 @@ python3 build_xlsx.py out.xlsx
 - Kompenzace posílá Carwiz e-mailem (Anđa Hincak / Bruno Gajski): 04/2026, 05/2026, 08/2026, 10/2026 – seznam našich dokladů (Expedia/Carnect/Rentcars/Yolcu/BookingAgora) → `CWI_ZAPOCET` v recon.py, `build_cwi.py` páruje faktury × kompenzace × platby (účet Carwiz HR79 2360 0001 1026 5546 9).
 - Booking RC 12_24 je chyba Bookingu – ignorovat.
 - ČS EUR 2211702263 (PDF výpisy) → `parse_cs_eur.py` → `data/cs_eur_2026.json`; odtud platba Carwizu 21.4. (OTP HR96…), jinak jen platby EUR zákazníků.
+- Terminály (GP i Comgate) se NEROZLIŠUJÍ podle pobočky – popis terminálu neodpovídá pobočce; párování v rámci entity CZ / SK.
+- Comgate krok D: stejný čas ±20 min, jiná částka → „COMGATE – ROZDÍL ČÁSTKY". Platba + vratka téže částky v rezervaci bez GP → „Zrušeno v Renteonu".
+- Booking REB25 = rabat za předchozí rok (smluvní srážka), ne dluh.
+- Výstup „Chybejici platby smlouvy" (list + samostatné XLSX) – po zaměstnancích a smlouvách.

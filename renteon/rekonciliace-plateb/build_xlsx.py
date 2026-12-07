@@ -32,7 +32,7 @@ def classify(status):
     if not s: return None
     if 'NEZAPLACENO' in s or 'NEDOLOŽEN' in s or s.startswith('STRŽENO – OVĚŘIT') or 'CHYBÍ VE VYÚČTOVÁNÍ' in s: return 'R'
     if s.startswith('SPÁROVÁNO') or s.startswith('DORAZILO') or s.startswith('ZAPLACENO') or 'ZAPOČTENO' in s: return 'G'
-    if s.startswith('ČEKÁ'): return 'X'
+    if s.startswith('ČEKÁ') or s.startswith('RABAT'): return 'X'
     if 'MIMO OBDOBÍ' in s or 'BEZ DOPADU' in s or 'TESTOVACÍ' in s or 'PŘED OBDOBÍM' in s or 'NEOVĚŘUJE' in s: return 'X'
     if 'CHYBÍ' in s or 'BEZ ZÁZNAMU' in s or 'NEDOHLEDÁNO' in s or 'BEZ REZERVACE' in s or 'PLATBA TAM CHYBÍ' in s: return 'R'
     return 'A'
@@ -112,6 +112,13 @@ for i in range(2, hf_last + 1):
 r0h = hf_last + 3
 ws_hf.cell(row=r0h - 1, column=1, value='Po měsících: hromadná faktura = součet jednotlivých faktur (BT/TA/PD) z Renteonu za měsíc × platba brokera přiřazená k tomu měsíci (podle reference / remittance / e-mailů). Hranice hromadných faktur se u některých brokerů liší od kalendářního měsíce – rozhoduje kumulativní rozdíl.').font = H2
 table('Brokeri hromadne faktury', CO['rows'], start_row=r0h, ws=ws_hf, freeze=None, widths={'Proč / poznámka': 80, 'Reference platby': 50, 'Platby': 30})
+MISS_ST = ('CHYBÍ V GP', 'CHYBÍ V GP – vratka z Renteonu nenalezena na terminálu', 'DOBROPIS NA KARTU – vratka v GP nenalezena', 'COMGATE – ROZDÍL ČÁSTKY')
+miss_rows = sorted([r for r in R['cc_rows'] if r['Stav'] in MISS_ST], key=lambda r: ((r['Zapsal (Renteon)'] or ''), r['Datum platby']))
+MR = [{'Zapsal (Renteon)': r['Zapsal (Renteon)'], 'Entita': r['Entita'], 'Datum platby': r['Datum platby'], 'Smlouva / rezervace': r['Rezervace'], 'Klient': r.get('Klient'),
+       'Doklad': r['Doklad'], 'Typ dokladu': r['Typ dokladu'], 'Měna': r['Měna'], 'Částka': r['Částka'], 'Karta (posl. 4)': r['Karta Renteon (posl.4)'], 'Autorizace v Renteonu': r['Autorizace'],
+       'Stav': r['Stav'], 'Poznámka': r['Poznámka']} for r in miss_rows]
+ws_mr, mr_cols = table('Chybejici platby smlouvy', MR, widths={'Poznámka': 70, 'Stav': 34, 'Klient': 28})
+json.dump(MR, open('/home/claude/recon/brokers/missing_by_contract.json', 'w'), ensure_ascii=False, default=str)
 ws_gr, gr_cols = table('GP vratky a zapocty', R['gp_refunds'], widths={'Zápočet': 48, 'Stav': 40})
 ws_cw, cw_cols = table('Carwiz International', CWI, widths={'Doklad / text': 70, 'Stav': 60, 'Typ': 44})
 ws_bn, bn_cols = table('Brokeri nezaplaceno', BI['items'], widths={'Co dělat': 80, 'Důvod (broker)': 40, 'Stav': 30, 'Období': 26, 'Náš doklad': 18})
@@ -148,17 +155,17 @@ ws_u.freeze_panes = 'A2'
 
 # ------------------------------------------------------------------ monthly overview (formulas)
 ws_m = wb.create_sheet('Obraty po mesicich', 1); sheets['Obraty po mesicich'] = ws_m
-ws_m['A1'] = 'Karetní obraty po měsících: Renteon (typ CC) vs. Global Payments (karetní transakce na terminálech pobočky)'; ws_m['A1'].font = H2
-ws_m['A2'] = 'Pobočka u GP: u spárovaných transakcí podle Renteonu, u ostatních podle fyzického terminálu (617587 → PRG, 570590 → OSR), ne podle názvu merchanta. Částky v měně transakce. GP výpisy jsou k dispozici do 30.11.2026.'
+ws_m['A1'] = 'Karetní obraty po měsících: Renteon (typ CC) vs. Global Payments – za entitu (CZ = všechny CZ terminály dohromady, SK)'; ws_m['A1'].font = H2
+ws_m['A2'] = 'Terminály se nerozlišují podle pobočky (popis terminálu neodpovídá pobočce). Renteon CC u CZ zahrnuje i platby přes Comgate (od 08/2026, ~16 tis. €), GP ne. Částky v měně transakce. GP výpisy do 30.11.2026.'
 ws_m['A2'].font = Font(name=F, size=9, italic=True)
-hdr = ['Pobočka', 'Měna', 'Měsíc', 'Renteon CC', 'GP karty', 'GP − Renteon', 'Rozdíl %', 'Renteon: CHYBÍ V GP', 'GP: bez záznamu v Renteonu']
+hdr = ['Entita', 'Měna', 'Měsíc', 'Renteon CC', 'GP karty', 'GP − Renteon', 'Rozdíl %', 'Renteon: CHYBÍ V GP', 'GP: bez záznamu v Renteonu']
 for j, h in enumerate(hdr, 1):
     c = ws_m.cell(row=4, column=j, value=h); c.font = HDR_FONT; c.fill = HDR_FILL; c.alignment = Alignment(wrap_text=True)
 GAQ = "'GP vsechny transakce'"; GUQ = "'GP bez Renteonu'"
-cP, cM, cMo, cA, cS = colL(cc_cols, 'Pobočka'), colL(cc_cols, 'Měna'), colL(cc_cols, 'Měsíc'), colL(cc_cols, 'Částka'), colL(cc_cols, 'Stav')
-gP, gM, gMo, gA, gSp = colL(ga_cols, 'Pobočka (terminál)'), colL(ga_cols, 'Měna'), colL(ga_cols, 'Měsíc'), colL(ga_cols, 'Částka'), colL(ga_cols, 'Spárováno s Renteonem')
+cP, cM, cMo, cA, cS = colL(cc_cols, 'Entita'), colL(cc_cols, 'Měna'), colL(cc_cols, 'Měsíc'), colL(cc_cols, 'Částka'), colL(cc_cols, 'Stav')
+gP, gM, gMo, gA, gSp = colL(ga_cols, 'Entita'), colL(ga_cols, 'Měna'), colL(ga_cols, 'Měsíc'), colL(ga_cols, 'Částka'), colL(ga_cols, 'Spárováno s Renteonem')
 row = 5
-combos = [('PRG', 'EUR'), ('PRG', 'CZK'), ('OSR', 'EUR'), ('OSR', 'CZK'), ('BTS', 'EUR')]
+combos = [('CZ', 'EUR'), ('CZ', 'CZK'), ('SK', 'EUR')]
 for off, cur in combos:
     first = row
     for m in range(1, 12):
@@ -240,6 +247,7 @@ lines = [
     ('KARTY – Renteon (CC) vs. GP', None),
     ('Karty Renteon-GP', 'SPÁROVÁNO', True, 'G', 'Platba v Renteonu má protějšek v GP nebo Comgate (Comgate zvlášť na dalším řádku)'),
     ('Karty Renteon-GP', 'CHYBÍ V GP', False, 'R', 'Zapsáno v Renteonu jako karta, v GP výpisech nenalezeno'),
+    ('Karty Renteon-GP', 'COMGATE – ROZDÍL ČÁSTKY', False, 'A', 'Platba prošla Comgate ve stejné minutě, ale s jinou částkou než v Renteonu'),
     ('Karty Renteon-GP', 'SPÁROVÁNO – Comgate', False, 'G', 'Platba prošla terminálem Comgate (PRG NEXG0433 / OSR NEXG0434), nalezena v exportu Comgate'),
     ('Karty Renteon-GP', 'STORNOVÁNO DOBROPISEM – bez dopadu', False, 'X', 'Účet zrušený dobropisem (APPR) na stejnou částku – peníze se nečekaly'),
     ('Karty Renteon-GP', 'DOBROPIS NA KARTU – vratka v GP nenalezena', False, 'A', 'Dobropis s vratkou na kartu, na terminálu vratka není (vráceno jinak?)'),
@@ -265,7 +273,7 @@ lines = [
     ('Brokeri nezaplaceno', 'NEZAPLACENO', True, 'R', 'Broker nezaplatil (Booking nad tolerancí / doúčtování, CarTrawler CTR 5_26)'),
     ('Brokeri nezaplaceno', 'ZKRÁCENO', False, 'A', 'Broker zaplatil méně podle své ceny'),
     ('Brokeri nezaplaceno', 'PŘEPLACENO', False, 'X', 'Booking zaplatil víc (opravný účet na nižší částku)'),
-    ('Brokeri nezaplaceno', 'STRŽENO – ověřit', False, 'R', 'Srážka z platby (Booking REB25 – reclaim no-show H2 2025)'),
+    ('Brokeri nezaplaceno', 'RABAT 2025 – smluvní srážka', False, 'X', 'Booking REB25 – rabat za 2025 stržený z platby 5.10. (náklad, ne dluh)'),
     ('Brokeri nezaplaceno', 'BUDE STRŽENO', False, 'A', 'Oznámený reclaim, zatím nestržen'),
     ('Brokeri nezaplaceno', 'STRŽENO', False, 'A', 'Chargebacky CarTrawler'),
     ('Brokeri nezaplaceno', 'ČEKÁ', True, 'X', 'Schváleno / ještě nevyúčtováno – zatím ve splatnosti'),
@@ -345,10 +353,10 @@ findings = [
           'Mezi nimi SK terminál 22.07.2026 15:45–15:58 – série vratek po 800 €. Část jsou kauce vrácené později (protipoložka mimo 45 dní), ale každou je potřeba dohledat.'),
     ('A', f'Platby kartou v GP bez záznamu CC v Renteonu: {len(gp_noren)} transakcí, {sum(x["Částka"] for x in gp_noren if x["Měna"]=="EUR"):,.0f} € + {sum(x["Částka"] for x in gp_noren if x["Měna"]=="CZK"):,.0f} Kč (typicky kauce 800/1 100/1 500 nebo platba zapsaná jiným typem).'),
     ('R', f'Chargebacky stržené GP z výplat 2026: {chb["CZK"]:,.0f} Kč + {chb["EUR"]:,.0f} €. Servisní a ostatní poplatky GP: {fees["CZK"]:,.0f} Kč + {fees["EUR"]:,.0f} €.'),
-    ('A', 'Terminály jsou u GP vedené pod jinou pobočkou: terminál 617587 (merchant „Carwiz Ostrava") fyzicky obsluhuje Prahu, terminál 570590 (merchant „Carwiz Praha") Ostravu. Peníze nechybí, ale GP výpisy po pobočkách jsou zkreslené.'),
+    ('A', 'Terminály (GP i Comgate) se při párování nerozlišují podle pobočky – popis terminálu v Renteonu ani merchant u GP neodpovídá skutečné pobočce. Páruje se v rámci entity (CZ / SK).'),
     ('R' if cg_miss else 'G', f'Comgate (21.08.–27.11.): {len(R["cg_rows"])} transakcí, {sum(1 for x in R["cg_rows"] if x["Stav"]=="SPÁROVÁNO")} nalezeno v Renteonu (vedené jako CC), {len(cg_miss)} bez záznamu v Renteonu za {sum(x["Částka"] for x in cg_miss):,.2f} € – list „Comgate". 2 páry stržení + vratka (3 000 € a 182,95 €) se vyruší.'),
     ('R', f'Brokeři – hromadné faktury 01–10/2026 vs. platby (list „Brokeri hromadne faktury"): ' + '; '.join(f'{x["Entita"]} {x["Broker"]} {x["Rozdíl"]:+,.2f} €' for x in CO['summary'] if abs(x['Rozdíl']) >= 100) + '. Ostatní sedí do 35 €.'),
-    ('R', 'Booking CZ (−26 152 €) = srážka REB25 14 230,81 € (reclaim no-show H2 2025 – seznam rezervací vyžádat) + RC 10_26 9 537,96 € ve splatnosti + říjnové rezervace ještě nevyúčtované. Po rezervacích za celý rok nezaplaceno jen '
+    ('R', 'Booking CZ (−26 152 €) = rabat za rok 2025 REB25 14 230,81 € (smluvní srážka z platby 5.10. – náklad, ne dluh; ověřit jen výpočet) + RC 10_26 9 537,96 € ve splatnosti + říjnové rezervace ještě nevyúčtované. Po rezervacích za celý rok nezaplaceno jen '
           f'{sum(i["Nezaplaceno"] for i in BI["items"] if i["Broker"]=="Booking.com" and i["Stav"].startswith("NEZAPL")):,.2f} € (3× nad tolerancí, 3× doúčtovací faktura) + zkráceno {sum(i["Nezaplaceno"] for i in BI["items"] if i["Broker"]=="Booking.com" and i["Stav"]=="ZKRÁCENO"):,.2f} €. Dřívější „6× duplicita 1 258 €" byla chyba – zaplaceny jsou. Čeká reclaim H1 2026 751,05 €.'),
     ('R', 'Discover CZ (−2 356,21 €): Discover zaplatil přesně částky hromadných faktur INV 26 56 (4 870,68) a INV 26 66 (4 984,36), ale jednotlivých faktur za září+říjen je 12 211,25 € → hromadné faktury neobsahovaly všechny jednotlivé faktury. Dohledat v Renteonu, které nejsou v žádné hromadné, a dofakturovat.'),
     ('R', 'CarTrawler CZ (−2 620 €): remittance CTR 5_26 (9.6.) schválena na 2 251,82 €, platba v bance není (9.7. přišlo neidentifikovaných 544,39 €) → chybí 1 707–2 252 €; zbytek je CZ 10/26 1 044,40 € ve splatnosti. CarTrawler SK (−1 214 €) = 10/26 1 149,09 € ve splatnosti + chargeback 65,09 €. „Fully paid" 754,82 € je pravda – zaplaceno 26.3.'),
@@ -425,7 +433,7 @@ ws_k.cell(row=rr + 1, column=1, value='Rozdíly v tabulce = vratky (R) a úhrady
 for j, w in enumerate([46, 42, 70, 12, 12, 13, 13, 15, 15, 12], 1): ws_k.column_dimensions[get_column_letter(j)].width = w
 
 # order
-order = ['Souhrn', 'Obraty po mesicich', 'Karty Renteon-GP', 'GP bez Renteonu', 'GP vratky a zapocty', 'GP poplatky a chargebacky', 'Zamestnanci', 'Brokeri hromadne faktury', 'Brokeri nezaplaceno', 'Carwiz International', 'Brokeri saldo',
+order = ['Souhrn', 'Obraty po mesicich', 'Chybejici platby smlouvy', 'Karty Renteon-GP', 'GP bez Renteonu', 'GP vratky a zapocty', 'GP poplatky a chargebacky', 'Zamestnanci', 'Brokeri hromadne faktury', 'Brokeri nezaplaceno', 'Carwiz International', 'Brokeri saldo',
          'Brokeri po mesicich', 'Brokeri drobni doklady', 'Prime prevody', 'Stripe CZ Renteon-Stripe', 'Stripe bez Renteonu', 'Stripe refundy', 'Stripe vyplaty-banka',
          'SK Stripe neovereno', 'Comgate', 'GP vyplaty-banka', 'Banka EUR nezarazene', 'GP vsechny transakce', 'Kontrola dat a metodika']
 wb._sheets = [wb[n] for n in order]

@@ -30,7 +30,7 @@ OVR = {('CZ', 'CarTrawler', '2026-01-06'): '2025', ('CZ', 'CarTrawler', '2026-01
        ('SK', 'Auto Europe', '2026-09-07'): '2026-08', ('SK', 'Auto Europe', '2026-11-06'): '2026-09', ('SK', 'Auto Europe', '2026-11-24'): '2026-10',
        ('SK', 'BSP Auto (Voyage Reduc)', '2026-09-14'): '2026-07', ('CZ', 'BSP Auto (Voyage Reduc)', '2026-07-02'): '2026-05'}
 NOTE = {
- ('CZ', 'Booking.com (Rentalcars)', '2026-08'): 'Booking zaplatil 23 707,32 €, ale strhl 14 230,81 € (REB25 = reclaim přeplatků za no-show H2 2025) → na účet 9 476,51 €.',
+ ('CZ', 'Booking.com (Rentalcars)', '2026-08'): 'Booking zaplatil 23 707,32 € a strhl 14 230,81 € = REB25, rabat za rok 2025 (smluvní srážka) → na účet 9 476,51 €.',
  ('CZ', 'Booking.com (Rentalcars)', '2026-09'): '20 zářijových faktur (~3 380 €) Booking zařadil až do RC 10_26 (schváleno 17.11., platba v prosinci).',
  ('CZ', 'Booking.com (Rentalcars)', '2026-10'): 'RC 10_26 schváleno 9 537,96 € (část září + většina října), k 30.11. nezaplaceno – ve splatnosti.',
  ('CZ', 'Discover Car Hire', '2026-04'): 'Duben+květen zaplaceny dohromady přesně (2 633,76 + 7 486,74 = 10 120,50).',

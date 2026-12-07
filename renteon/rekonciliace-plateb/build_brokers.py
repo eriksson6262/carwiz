@@ -34,7 +34,7 @@ for x in VOU:
 add(Entita='CZ', Broker='Booking.com', Období='RC 8_26 (platba 05.10.2026)', **{'Rezervace brokera': None, 'Náš doklad': 'REB25 520260006',
     'Rezervace': None, 'Fakturováno': None, 'Zaplaceno': None, 'Nezaplaceno': 14230.81,
     'Důvod (broker)': 'Srážka „520260006 REB25 28.09.2026" z platby RC 8_26 (23 707,32 → 9 476,51 €)',
-    'Stav': 'STRŽENO – ověřit', 'Co dělat': 'Booking strhl reclaim přeplatků za no-show H2 2025 (v e-mailu 28.9. píše „previously notified"). Původní oznámení se seznamem rezervací jsem ve Sparku nenašel – vyžádat seznam a ověřit, že šlo opravdu o no-show, ne o realizované pronájmy.'})
+    'Stav': 'RABAT 2025 – smluvní srážka', 'Co dělat': 'Rabat Bookingu za rok 2025 stržený z platby 5.10. Není to dluh, ale náklad. Ověřit jen výpočet (smluvní % × obrat Booking 2025).'})
 add(Entita='CZ', Broker='Booking.com', Období='H1 2026 (oznámeno 28.09.2026)', **{'Rezervace brokera': None, 'Náš doklad': None, 'Rezervace': None,
     'Fakturováno': None, 'Zaplaceno': None, 'Nezaplaceno': 751.05, 'Důvod (broker)': 'Reclaim for overpayments for no-shows H1 2026 (seznam v příloze e-mailu 28.9.)',
     'Stav': 'BUDE STRŽENO', 'Co dělat': 'Termín pro rozporování byl 12.10., Booking 22.10. urgoval. Zatím nestrženo (RC 9_26 zaplacena celá). Projít seznam a případně rozporovat, jinak to strhnou z další platby.'})

@@ -102,9 +102,11 @@ def assign(pairs, status):
         match_cc[rid] = (status, gids, note); used_g.update(gids); n += 1
     return n
 
-idx = defaultdict(list)  # (office, currency, cents) -> gp rows  (bez D – to jsou jen zápočty vratek)
+# Terminály NEROZLIŠUJEME podle pobočky (popis terminálu neodpovídá pobočce) – párujeme v rámci entity: CZ (všechny CZ terminály) / SK
+def ent_g(g): return 'SK' if g['merchant_id'] == '7311240834' else 'CZ'
+idx = defaultdict(list)  # (entita, currency, cents) -> gp rows  (bez D – to jsou jen zápočty vratek)
 for g in gp_card_in:
-    if g.get('tx_type') != 'D': idx[(g['office'], g['currency'], cents(g['amount_gross']))].append(g)
+    if g.get('tx_type') != 'D': idx[(ent_g(g), g['currency'], cents(g['amount_gross']))].append(g)
 idx_any = defaultdict(list)
 for g in gp_card_in:
     if g.get('tx_type') != 'D': idx_any[(g['currency'], cents(g['amount_gross']))].append(g)
@@ -114,10 +116,10 @@ def passes_exact(max_minutes=None, max_days=None, any_office=False):
     for r in cc:
         if r['rid'] in match_cc: continue
         key_c = cents(r['Amount'])
-        cands = idx_any[(r['CurrencyCode'], key_c)] if any_office else idx[(r['OfficeCode'], r['CurrencyCode'], key_c)]
+        cands = idx_any[(r['CurrencyCode'], key_c)] if any_office else idx[(r['entity'], r['CurrencyCode'], key_c)]
         for g in cands:
             if g['gid'] in used_g: continue
-            if any_office and g['office'] == r['OfficeCode']: continue
+            if any_office and ent_g(g) == r['entity']: continue
             delta = abs((g['dt'] - r['dt']).total_seconds())
             if max_minutes is not None:
                 if not g['has_time'] or delta > max_minutes * 60: continue
@@ -159,7 +161,7 @@ pairs = []
 grp = defaultdict(list)
 for r in cc:
     if r['rid'] in match_cc: continue
-    grp[(r['entity'], r['BookingNumber'], r['dt'].date(), r['CurrencyCode'], r['OfficeCode'], r['Amount'] > 0)].append(r)
+    grp[(r['entity'], r['BookingNumber'], r['dt'].date(), r['CurrencyCode'], r['entity'], r['Amount'] > 0)].append(r)
 for k, rs in grp.items():
     if len(rs) < 2: continue
     tot = cents(sum(x['Amount'] for x in rs))
@@ -177,12 +179,12 @@ stats_cc['P5_soucet_rezervace'] = n5
 # P6: jedna Renteon platba = 2 GP transakce (zaplaceno dvěma kartami / ve dvou krocích) téhož dne
 gp_by_day = defaultdict(list)
 for g in gp_card_in:
-    if g['gid'] not in used_g: gp_by_day[(g['office'], g['currency'], g['dt'].date())].append(g)
+    if g['gid'] not in used_g: gp_by_day[(ent_g(g), g['currency'], g['dt'].date())].append(g)
 n6 = 0
 for r in cc:
     if r['rid'] in match_cc: continue
     target = cents(r['Amount']); day = r['dt'].date()
-    cand = [g for d in (day, day + timedelta(days=1)) for g in gp_by_day[(r['OfficeCode'], r['CurrencyCode'], d)] if g['gid'] not in used_g]
+    cand = [g for d in (day, day + timedelta(days=1)) for g in gp_by_day[(r['entity'], r['CurrencyCode'], d)] if g['gid'] not in used_g]
     found = None
     for a in range(len(cand)):
         for b in range(a + 1, len(cand)):
@@ -200,7 +202,7 @@ for r in cc:
     if r['rid'] in match_cc: continue
     other = 'CZK' if r['CurrencyCode'] == 'EUR' else 'EUR'
     for d in (r['dt'].date() + timedelta(days=x) for x in (-1, 0, 1)):
-        for g in gp_by_day.get((r['OfficeCode'], other, d), []):
+        for g in gp_by_day.get((r['entity'], other, d), []):
             if g['gid'] in used_g or (g['amount_gross'] > 0) != (r['Amount'] > 0): continue
             if other == 'CZK':
                 ref = abs(r['AmountDomestic'] or 0); val = abs(g['amount_gross'])
@@ -227,8 +229,9 @@ def _cg_doc_cands(t):
     names = set()
     if k.upper().startswith('26-'): names.add(('B', k.upper()))
     elif k.isdigit():
-        if t['office'] == 'PRG' and len(k) >= 5 and k.startswith('26'): names.add(('D', f'PRG/26/{int(k[2:])}'))
-        names.add(('D', f"{t['office']}/26/{int(k)}")); names.add(('B', f"26-{t['office']}-{int(k)}"))
+        for off in ('PRG', 'OSR'):
+            if len(k) >= 5 and k.startswith('26'): names.add(('D', f'{off}/26/{int(k[2:])}'))
+            names.add(('D', f"{off}/26/{int(k)}")); names.add(('B', f"26-{off}-{int(k)}"))
     out = []
     for r in _cg_pool:
         if r['rid'] in match_cg: continue
@@ -245,7 +248,7 @@ for t in sorted(cg_tx, key=lambda t: t['dt']):
 # B) částka + pobočka + datum ±2 dny
 for t in sorted(cg_tx, key=lambda t: t['dt']):
     if t['cid'] in cg_used: continue
-    cands = [r for r in _cg_pool if r['rid'] not in match_cg and r['OfficeCode'] == t['office'] and r['CurrencyCode'] == t['cur']
+    cands = [r for r in _cg_pool if r['rid'] not in match_cg and r['CurrencyCode'] == t['cur']
              and cents(r['Amount']) == cents(t['signed']) and abs((r['dt'] - t['dt']).total_seconds()) <= 2 * 86400]
     if cands:
         r = min(cands, key=lambda r: abs((r['dt'] - t['dt']).total_seconds()))
@@ -257,6 +260,16 @@ for t in sorted(cg_tx, key=lambda t: t['dt']):
     if cands:
         typ, r = cands[0]; match_cg[r['rid']] = t['cid']
         cg_used[t['cid']] = (r['rid'], f"ID od klienta sedí, ROZDÍL ČÁSTKY: Renteon {r['Amount']:.2f} vs Comgate {t['signed']:.2f}")
+
+# D) stejná pobočka, čas ±20 min, ale jiná částka (překlep v Renteonu / jiná částka na terminálu)
+for t in sorted(cg_tx, key=lambda t: t['dt']):
+    if t['cid'] in cg_used or t['refund']: continue
+    cands = [r for r in _cg_pool if r['rid'] not in match_cg and r['CurrencyCode'] == t['cur'] and r['Amount'] > 0
+             and abs((r['dt'] - t['dt']).total_seconds()) <= 1200]
+    if cands:
+        r = min(cands, key=lambda r: abs((r['dt'] - t['dt']).total_seconds()))
+        match_cg[r['rid']] = t['cid']
+        cg_used[t['cid']] = (r['rid'], f"stejný čas, ROZDÍL ČÁSTKY: Renteon {r['Amount']:.2f} vs Comgate {t['signed']:.2f} (rozdíl {t['signed']-r['Amount']:+.2f})")
 stats_cc['comgate'] = len(match_cg)
 # platba + vratka stejné částky na Comgate bez záznamu v Renteonu (kauce / storno) – bez dopadu
 _cg_pair = {}
@@ -274,7 +287,7 @@ for t in sorted(cg_tx, key=lambda t: t['dt']):
     alt = None
     if not r:
         # informativně: není ta platba v Renteonu už spárovaná s GP? (dvojí zápis / jiná karta)
-        al = [x for x in cc if x['rid'] in match_cc and x['entity'] == 'CZ' and x['OfficeCode'] == t['office'] and x['CurrencyCode'] == t['cur']
+        al = [x for x in cc if x['rid'] in match_cc and x['entity'] == 'CZ' and x['CurrencyCode'] == t['cur']
               and cents(x['Amount']) == cents(t['signed']) and abs((x['dt'] - t['dt']).total_seconds()) <= 3 * 86400]
         if al: alt = 'stejná částka v Renteonu ' + ', '.join(x['FinanceDocumentNumber'] for x in al) + ' – ta je ale spárovaná s GP'
     cg_rows.append({'Terminál': t['term'], 'Pobočka': t['office'], 'Datum Comgate': t['dt'], 'ID od klienta': t['idk'] or None,
@@ -308,7 +321,7 @@ for r in cc_all:
             status = 'CHYBÍ V GP'
     cc_rows.append({
         'Entita': r['entity'], 'Pobočka': r['OfficeCode'], 'Datum platby': r['dt'], 'Doklad': r['FinanceDocumentNumber'],
-        'Typ dokladu': r['FinanceDocumentSubTypeCode'], 'Rezervace': r['BookingNumber'], 'Partner': r['Partner'],
+        'Typ dokladu': r['FinanceDocumentSubTypeCode'], 'Rezervace': r['BookingNumber'], 'Klient': r.get('Client'), 'Partner': r['Partner'],
         'Měna': r['CurrencyCode'], 'Částka': r['Amount'], 'Částka CZK (Renteon)': r['AmountDomestic'],
         'Stav': status, 'GP datum': ', '.join(f"{g['date']} {g.get('time') or ''}".strip() for g in gl) or None,
         'GP částka': (sum(g['amount_gross'] for g in gl) if gl else None), 'GP měna': (gl[0]['currency'] if gl else None),
@@ -319,6 +332,16 @@ for r in cc_all:
         'Poznámka': '; '.join(x for x in [note,
             ('jiné posl. 4 číslice v GP (' + ', '.join(g['card_last4'] for g in gl) + ') – nejspíš Apple/Google Pay') if gl and r.get('CardLast4') and all(g['card_last4'] != r.get('CardLast4') for g in gl) else None,
             ('terminál ' + str(gl[0].get('terminal_id')) + ' je u GP pod merchantem ' + str(gl[0]['merchant_office'])) if gl and gl[0]['merchant_office'] != gl[0]['office'] else None] if x) or None})
+
+# platba + vratka stejné částky v téže rezervaci (do 1 dne), obě bez GP → zrušeno v Renteonu, bez dopadu
+_mr = [x for x in cc_rows if x['Stav'] in ('CHYBÍ V GP', 'CHYBÍ V GP – vratka z Renteonu nenalezena na terminálu')]
+for n in [x for x in _mr if x['Částka'] < 0]:
+    p = [x for x in _mr if x['Částka'] > 0 and x['Rezervace'] == n['Rezervace'] and x['Měna'] == n['Měna'] and cents(x['Částka']) == -cents(n['Částka'])
+         and abs((x['Datum platby'] - n['Datum platby']).total_seconds()) <= 86400 and x['Stav'] == 'CHYBÍ V GP']
+    if p:
+        for x in (p[0], n):
+            x['Stav'] = 'Zrušeno v Renteonu (platba + vratka) – bez dopadu'
+            x['Poznámka'] = '; '.join(y for y in [x['Poznámka'], f"protipoložka {(n if x is p[0] else p[0])['Doklad']}"] if y)
 
 # ADM (poplatky, chargebacky) – období 2026
 adm_rows = []
@@ -684,7 +707,7 @@ def brow(b, extra=None):
 gid_office = {}
 for rid, (stt, gids, _n) in match_cc.items():
     for gg in gids: gid_office[gg] = pay[rid]['OfficeCode']
-gp_all_rows = [{'Merchant': g['merchant_id'], 'Merchant pobočka (GP)': g['merchant_office'], 'Pobočka (terminál)': gid_office.get(g['gid'], g['office']), 'Terminál': g.get('terminal_id'),
+gp_all_rows = [{'Entita': ent_g(g), 'Merchant': g['merchant_id'], 'Merchant pobočka (GP)': g['merchant_office'], 'Pobočka (terminál)': gid_office.get(g['gid'], g['office']), 'Terminál': g.get('terminal_id'),
                 'Datum': g['dt'], 'Měsíc': g['dt'].strftime('%Y-%m'), 'Karta': g['card_last4'], 'Značka': g.get('brand'), 'Typ': g.get('tx_type'),
                 'Měna': g['currency'], 'Částka': g['amount_gross'], 'Netto': g['amount_net'], 'Spárováno s Renteonem': 'ano' if g['gid'] in used_g else 'ne',
                 'Výpis': g['source_file']} for g in gp_card_in]
