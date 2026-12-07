@@ -198,3 +198,4 @@ Kontrola v Chrome: `?showMobileView=true` (+ `&rc=test-site` pro testovací verz
 - Flotila: #clearFilter W 165 X 135 (text se nevešel), dropdown Palivo X 20 (zarovnání); karta repeateru – #Image Y 664 H 180, #statusBox/#statusText nahoru, #box2 Y 815, #container1 H 466 → stránka o ~4 000 px kratší, menší mezery mezi auty.
 - Flexibilní pronájem: nadpis „Co budete potřebovat?“ W 280 (lámal se na „potřebo-vat“); text výhod v repeateru zarovnán vlevo (mobilní nastavení – na webu se zatím neprojevilo, text jde z CMS).
 - Nelze z mobilního editoru: pozadí patičky (video s rukama přes formulář), text copyrightu „©2025 … Wix.com“ – jen z desktopu.
+- 7. 12. 2026 publikováno (mobilní úpravy + pořadí Flotily + denní sazby / Django v konfigurátoru). Ověřeno na živém webu: Flotila mobil 15 852 px (dřív 19 897), konfigurátor Livingstone od 1 990, Delfin od 2 490, Django od 990 Kč/den.
