@@ -122,4 +122,30 @@ view('Předautorizace',['PŘEDAUTORIZACE NEDOKONČENA'])
 view('Rozdíly částek',['NALEZENO – JINÁ ČÁSTKA'])
 view('Vratky',['VRATKA NEDOLOŽENA','VRATKA NEPROBĚHLA'])
 view('Čeká 30.11.',['ČEKÁ – prosincový výpis'])
+# --- transakce z terminálu bez dokladu v Renteonu
+TU = json.load(open('brokers/terminal_unmatched.json'))
+tw = wb.create_sheet('Terminál bez dokladu')
+tw['A1'] = 'Transakce z terminálů GP a Comgate bez dokladu v Renteonu – dohledáno proti všem dokladům Renteonu (i jiný typ platby a stornované) a Vyfakturuj'; tw['A1'].font = T
+cats = ['BEZ DOKLADU V RENTEONU', 'DOKLAD STORNOVÁN', 'JINÝ TYP PLATBY', 'PATŘÍ K „CHYBĚJÍCÍ" PLATBĚ', 'FAKTURA VE VYFAKTURUJ', 'BEZ DOPADU – chargeback ↔ stržení', 'BEZ DOPADU – vratka ↔ stržení']
+hdr(tw, 3, ['Kategorie', 'Typ', 'Počet', 'EUR', 'CZK'], [34, 12, 8, 14, 14])
+rows_t = sorted(TU, key=lambda t: (cats.index(t['Kategorie']), t['Typ'], t['Datum']))
+r0 = 4; first = 4 + len({(t['Kategorie'], t['Typ']) for t in TU}) + 3
+rr = r0
+for k in sorted({(t['Kategorie'], t['Typ']) for t in TU}, key=lambda k: (cats.index(k[0]), k[1])):
+    tw.cell(row=rr, column=1, value=k[0]).font = B; tw.cell(row=rr, column=2, value=k[1]).font = B
+    L = first + 1; E = first + len(rows_t)
+    tw.cell(row=rr, column=3, value=f'=COUNTIFS($A${L}:$A${E},A{rr},$B${L}:$B${E},B{rr})').font = B
+    for j, cur in ((4, 'EUR'), (5, 'CZK')):
+        x = tw.cell(row=rr, column=j, value=f'=SUMIFS($H${L}:$H${E},$A${L}:$A${E},A{rr},$B${L}:$B${E},B{rr},$G${L}:$G${E},"{cur}")'); x.font = B; x.number_format = NUM
+    rr += 1
+cols_t = ['Kategorie', 'Typ', 'Zdroj', 'Entita', 'Datum', 'Terminál', 'Měna', 'Částka', 'Karta', 'Doklad Renteon', 'Zapsal', 'Zjištění']
+hdr(tw, first, cols_t, [34, 12, 9, 7, 16, 12, 6, 13, 8, 14, 18, 100])
+for i, t in enumerate(rows_t, first + 1):
+    for j, c in enumerate(cols_t, 1):
+        v = t.get(c)
+        if c == 'Datum': v = datetime.fromisoformat(v)
+        x = tw.cell(row=i, column=j, value=v); x.font = B; x.alignment = Alignment(vertical='top', wrap_text=c == 'Zjištění')
+        if c == 'Datum': x.number_format = 'dd.mm.yyyy hh:mm'
+        if c == 'Částka': x.number_format = NUM
+tw.freeze_panes = f'A{first + 1}'
 wb.save('out/Overeni_chybejicich_plateb_ustrizky_2026.xlsx'); print('ok')

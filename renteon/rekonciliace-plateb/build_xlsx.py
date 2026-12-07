@@ -46,6 +46,17 @@ for r in R['direct_rows']:
     r['Ověření ústřižkem'] = t['note']
 for r in R['direct_rows']: r.setdefault('Ověření ústřižkem', None)
 R['gp_unmatched'] = [g for g in R['gp_unmatched'] if (g['Datum'][:16], g['Karta'], round(g['Částka'], 2)) not in _used_gp]
+TU = {}
+if os.path.exists('/home/claude/recon/brokers/terminal_unmatched.json'):
+    for t in json.load(open('/home/claude/recon/brokers/terminal_unmatched.json')):
+        TU[(t['Datum'], t['Karta'], round(t['Částka'], 2))] = t
+for g in R['gp_unmatched']:
+    t = TU.get((g['Datum'][:16], g['Karta'], round(g['Částka'], 2)))
+    if t: g['Pozn.'] = f"{t['Kategorie']}: {t['Zjištění']}"
+for c in R['cg_rows']:
+    t = TU.get((c['Datum Comgate'][:16], None, round(c['Částka'], 2)))
+    if t and c['Stav'] == 'CHYBÍ V RENTEONU': c['Jak spárováno / poznámka'] = f"{t['Kategorie']}: {t['Zjištění']}"
+
 for g in R['gp_all_rows']:
     if (g['Datum'][:16], g['Karta'], round(g['Částka'], 2)) in _used_gp: g['Spárováno s Renteonem'] = 'ano (dle ústřižku/karty)'
 for c in R['cg_rows']:

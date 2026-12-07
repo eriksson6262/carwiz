@@ -40,6 +40,7 @@ MAN = {
     'PRG/26/1654': ([gp('2026-05-23 15:15', '3843', 1000.0)], 'Ústřižky rez. 26-OSR-120 (foto DNG): předaut. 1 000 € 3.5. 14:32 + PREAUTH COMPLETION 1 000,00 € 23.5. 15:15 T428239 karta 3843. V Renteonu zapsáno až 22.6. a na 1 100 € – víc, než byla předautorizace (dokončit šlo max. 1 000 €).'),
     'PRG/26/1275': ([gp('2026-05-31 10:11', '6084', 763.63)], 'Ústřižek PREAUTH COMPLETION 763,63 € 31.5. 10:11 T617587 karta 6084 (předaut. 1 500 € 18.5.). V Renteonu překlep 736,63.'),
     'OSR/26/118': ([gp('2026-05-06 08:32', '2968', 63.98)], 'Ústřižky (jiná verze rezervace 26-OSR-136): předaut. 1 100 € kartou 5241 (zrušena 13.5.) + PRODEJ 63,98 € 6.5. 08:32 T428239 karta 2968. V Renteonu 15,97 € a karta z předautorizace.'),
+    'OSR/26/527': ([gp('2026-09-10 16:10', '4288', 105.31)], 'Pravděpodobně: v GP nespárovaná platba 105,31 € 10.9. 16:10 T428239 kartou 4288 (o 7 dní později, jiná karta). Ústřižek u rezervace není.'),
     'OSR/26/357': ([gp('2026-07-29 10:06', '6862', 663.09)], 'Ústřižek: PRODEJ 663,09 € 29.7. 10:06 T428239 karta 6862. V Renteonu karta z předautorizace (9161) a překlep 663,90.'),
     'PRG/26/1525': ([gp('2026-05-27 14:36', '8967', 37.99)], 'Ústřižek (zrušení předaut. 750 € karta 8967) → platba 37,99 € 27.5. T428239 karta 8967; v Renteonu jiná karta a datum.'),
     'PRG/26/3575': ([gp('2026-09-17 23:12', '1764', 1162.05)], 'Ústřižek: PRODEJ 1 162,05 € 17.9. 23:12 T476426 karta 1764 (předaut. kartou 6463). Překlep 1162,50.'),
