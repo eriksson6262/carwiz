@@ -76,3 +76,13 @@ Převody (TA/BT) nedohledané v bance ověřit i proti GP: často jde o platbu k
 - SK Stripe (acct_1SHtVcLAUnOfAXsG) není v konektoru – platby se opíšou z dashboardu (Chrome, přepínač účtu → RX AUTO SK) do `data/stripe_sk_2026_manual.json` `[datum, částka, karta, rezervace, klient, stav]`; build_xlsx je páruje na Renteon STRIPE podle rezervace + částky (list „SK Stripe“).
 - Stripe platby z Renteonu nesou metadata `BookingId`, `BookingNumber`, `TenantId` – Renteon pak doklad založí sám.
 - Doplatky (chargebacky po dobropisu) posílat **odkazem z Renteonu**: rezervace → Odkazy → „Odkaz na online platbu“ (`online-checkin…/payment?Id=…`), částka = TotalLeftForPayment. Po zaplacení Renteon vystaví doklad automaticky. Ruční Stripe Payment Links doklad v Renteonu nezaloží.
+
+## Brokeři – nevyfakturované a nezaplacené (`brokeri/`)
+Data (do `data/`, mimo repo) stažená přes Angular `$http` v Renteonu a uložená přes Chrome download → `~/Downloads` → stage:
+- `rnt_contracts_{cz,sk}_2026.json` – `booking/getSimpleSearchList` (BookingTypeIds=1, IsCancelled=false, DateTimeOutFrom/To ve formátu `dd.MM.yyyy.`, pageSize 500): Total, TotalPaid, AgencyName, IsClosed.
+- `rnt_collective_{cz,sk}.json` – hromadné faktury `financeDocumentCollectiveInvoice/getSimpleList` + detail `/{id}` (položky = `FinanceDocumentId` zahrnutých faktur; ostatní pole položek jsou prázdná).
+- `rnt_unbilled_{cz,sk}.json` – pro uzavřené smlouvy s Total > TotalPaid: `booking/{id}` (Services/ServicePrices) + `financeDocument/{id}` položky.
+- `rnt_bookingdocs_{cz,sk}.json` – `financeDocument/getSimpleList?BookingNumber=` (filtr funguje, vrací i nezaplacené doklady).
+
+Skripty: `build_collective2.py` (hromadné × platby; Booking podle RC měsíce + REB25, CarTrawler FIFO, Ofran zaokrouhlení), `build_notincoll.py` (faktury brokerům mimo hromadnou; otevřené smlouvy a vrácení po konci poslední hromadné = čeká), `build_unbilled.py` (nevyfakturované položky smluv – pokuty/škody/palivo…), `build_broker_report.py` → `Brokeri_nevyfakturovano_nezaplaceno_2026.xlsx`.
+Poznámka: dlouhodobé smlouvy mají fakturu brokerovi už při výdeji, do hromadné jdou až po uzavření – nepočítat jako chybějící.
