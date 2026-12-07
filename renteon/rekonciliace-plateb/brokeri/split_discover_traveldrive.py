@@ -30,13 +30,20 @@ def build(src,out,title,header3,rows,party):
     wb.save(out); return sum(r[6] for r in rows)
 DCH=['Discover Car Hire, JSC','K.Ulmana gatve 2, LV-1004, Riga, Latvia','LV40103690968']
 TD=['Travel Drive GmbH','Grafenauweg 8, 6300 Zug, Switzerland','CHE-132.261.137']
-SPLIT={'cz':{'TD':['26-PRG-3184','26-PRG-3196','26-PRG-3236'],'extra':['OSR/26/777','PRG/26/4532']},
-       'sk':{'TD':['26-001-1240','26-001-1251','26-001-1264'],'extra':['001/26/1315','001/26/1336','001/26/1333']}}
+# Hromadka = jen najmy uzavrene do konce mesice a zahrnute v puvodnim vyuctovani.
+# Co prepadlo (uzavreno v 11, ale neni v listopadove hromadce) jde do dalsiho obdobi (12/26) – automaticky ukol.
+# Puvodni faktury na Discover byly stornovany a znovu vystaveny na Travel Drive 07.12.2026 (nova cisla nize).
+SPLIT={'cz':{'TD':['26-PRG-3184','26-PRG-3196','26-PRG-3236'],'extra':[]},
+       'sk':{'TD':['26-001-1240','26-001-1251','26-001-1264'],'extra':[]}}
+REISSUE={'26-PRG-3196':('PRG/26/4677','07.12.2026. 21:19'),'26-PRG-3236':('PRG/26/4679','07.12.2026. 21:22'),'26-PRG-3184':('PRG/26/4681','07.12.2026. 21:23'),
+         '26-001-1240':('001/26/1390','07.12.2026. 21:27'),'26-001-1251':('001/26/1392','07.12.2026. 21:28'),'26-001-1264':('001/26/1394','07.12.2026. 21:29')}
 res={}
 for ent,inv,tdinv in [('cz','INV 26 74','INV 26 79'),('sk','INV 26 34','INV 26 36')]:
     wb=openpyxl.load_workbook(f'orig_{ent}.xlsx'); ws=wb.active
     rows=[[c.value for c in r[:8]] for r in ws.iter_rows(min_row=13) if r[0].value]
     dch=[r for r in rows if r[2] not in SPLIT[ent]['TD']]; td=[r for r in rows if r[2] in SPLIT[ent]['TD']]+[extra_row(ent,d) for d in SPLIT[ent]['extra']]
+    for r in td:
+        if r[2] in REISSUE: r[0],r[3]=REISSUE[r[2]]
     td.sort(key=lambda r:r[5] or '')
     E='CZ' if ent=='cz' else 'SK'
     a=build(f'orig_{ent}.xlsx',f'out/DSC_{E}_{inv.replace(" ","-")}-11-26_DCH.xlsx',f'Collective invoices {inv}','Issue date: 01.12.2026. (revised 07.12.2026.)',dch,DCH)

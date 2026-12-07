@@ -88,4 +88,10 @@ Skripty: `build_collective2.py` (hromadné × platby; Booking podle RC měsíce 
 Poznámka: dlouhodobé smlouvy mají fakturu brokerovi už při výdeji, do hromadné jdou až po uzavření – nepočítat jako chybějící.
 
 ### Discover Cars × Travel Drive (od 1. 11. 2026)
-Rezervace vytvořené od 1. 11. 2026 fakturovat Travel Drive GmbH (CHE-132.261.137, Grafenauweg 8, 6300 Zug), starší Discover Car Hire JSC (LV40103690968). Discover posílá report s rozdělením (sloupec PartnerAgreement DCH/TD). `brokeri/split_discover_traveldrive.py` rozdělí odeslaný statement z Renteonu na dva a přidá rezervace s agenturou Travel Drive, které v hromadné chyběly.
+Dvě samostatné firmy (ne přejmenování). Rezervace vytvořené od 1. 11. 2026 fakturovat Travel Drive GmbH (CHE-132.261.137, Grafenauweg 8, 6300 Zug; Renteon client CZ 429287, SK 184141), starší Discover Car Hire JSC (LV40103690968; CZ 1285, SK 4594). Discover posílá report s rozdělením (sloupec PartnerAgreement DCH/TD). `brokeri/split_discover_traveldrive.py` rozdělí odeslaný statement z Renteonu na dva.
+
+**Pravidlo období:** hromadka za měsíc M = nájmy uzavřené do posledního dne M. Co propadlo (uzavřeno v M, ale není v hromadce M), jde do dalšího období (automatický úkol „Fakturace brokerů – 1. v měsíci“), nikdy zpětně do odeslané hromadky.
+
+**Oprava faktury Discover → Travel Drive v Renteonu:** dokument → Akce → „Schválení (Celkový)“ → Potvrdit (vznikne APPR storno), pak `$state.go('finance.finance-document.edit',{financeDocumentId:0,bookingId:<poslední verze>,bookingItemPriceTypeId:1,financeDocumentTypeId:2,financeDocumentSubTypeId:<CZ 10 / SK 9>,currencyId:2})` → Potvrdit ×2 → Klient „Travel Drive GmbH | Zug | CHE-132.261.137 MWST“ → Uložit. Hromadka: getNew → getInvoices (filtr podle data vystavení, dateTo = dnešek) → IsSelected → POST save.
+
+**11/26 provedeno 7. 12. 2026:** CZ PRG/26/4368, 4421, 4449 → storno 4676/4678/4680, nové 4677/4679/4681 → hromadka **INV/26/79** (440,54 €). SK 001/26/1272, 1284, 1355 → storno 1389/1391/1393, nové 1390/1392/1394 → hromadka **INV/26/36** (145,61 €). Discover dostal opravené výpisy INV/26/74 (832,42 €) a INV/26/34 (457,52 €); hromadky 74/34 v Renteonu nelze upravit, obsahují stornované faktury. Propadlé do 12/26 (Travel Drive): CZ OSR/26/777, PRG/26/4532; SK 001/26/1315, 1333, 1336.
