@@ -43,3 +43,9 @@ python3 build_xlsx.py out.xlsx
 - **Brokeři položkově** – `build_brokers.py`: Booking SPS (`brokers/booking_sps_rcN.xlsx`, příloha e-mailů spsautomailtherobot@booking.com),
   CarTrawler Kefron remittance (CSV v e-mailech no-reply@kefronpaperless.com, zatím ručně přepsané do skriptu), drobní brokeři doklad × banka.
 - Pořadí: `python3 recon.py && python3 -I build_brokers.py && python3 build_xlsx.py out.xlsx && recalc.py out.xlsx`
+
+## Aktualizace 12/2026 (2)
+- **GP vratky (R) a chargebacky (C)** mají v GP často datum původní platby; patří do období výpisu. Řádky **D** = GP započetl vratku proti dalším příjmům (snížil výplatu) → jen rozpad R/C, ne nový pohyb. Párování Renteon vratek přes období výpisu (krok PR), list „GP vratky a zapocty".
+- **Brokeři = hromadné faktury**: `build_collective.py` – součet jednotlivých faktur (BT/TA/PD) po měsících × platby přiřazené k měsíci (NO.RC u Bookingu, ruční OVR podle remittance). Rozhoduje kumulativní rozdíl.
+- **Booking po rezervaci za celý rok** (SPS RC 12/25–10/26, `brokers/booking_sps_rc0..11.xlsx`, `booking_vouchers.json`) – opravný účet po dobropisu Booking vede jako duplicitu, ale původní zaplatí.
+- **Carwiz International**: platíme jim (HR79 2360 0001 1026 5546 9) po odečtení našich pohledávek → list „Carwiz International"; úplný zápočet potřebuje jejich faktury VVP1 (e-maily accounting@carwiz.rent).

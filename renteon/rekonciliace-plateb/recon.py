@@ -58,7 +58,23 @@ for g in gp_card_all:
     if k in seen and seen[k]['source_file'] != g['source_file']:
         gp_dups.append(g); continue
     seen[k] = g; gp_card.append(g)
-gp_card_in = [g for g in gp_card if PERIOD_START <= g['dt'] <= GP_END]
+# Vratky (R), chargebacky (C) a jejich zápočty (D): GP u nich často uvádí datum PŮVODNÍ platby, ale patří do období výpisu,
+# ve kterém jsou. D = část vratky/chargebacku, kterou GP započetl proti dalším příjmům (snížil výplatu) – není to další pohyb peněz.
+def _pd(s_): return datetime.strptime(s_, '%d.%m.%Y') if s_ else None
+for g in gp_card:
+    g['p_from'], g['p_to'] = _pd(g.get('period_from')), _pd(g.get('period_to'))
+    g['eff'] = g['dt']
+    if g.get('tx_type') in ('R', 'C', 'D') and g['p_from'] and not (g['p_from'] <= g['dt'] <= g['p_to'] + timedelta(days=1)):
+        g['eff'] = g['p_from']; g['orig_date'] = True
+_par = {}
+for g in gp_card:
+    if g.get('tx_type') in ('R', 'C'): _par.setdefault((g['merchant_id'], g['currency'], g['card_last4'], g['date'], g.get('time')), g)
+for g in gp_card:
+    if g.get('tx_type') == 'D':
+        p_ = _par.get((g['merchant_id'], g['currency'], g['card_last4'], g['date'], g.get('time')))
+        g['parent'] = p_['gid'] if p_ else None
+        if p_: p_.setdefault('d_rows', []).append(g['gid'])
+gp_card_in = [g for g in gp_card if PERIOD_START <= g['eff'] <= GP_END]
 gp_card_before = [g for g in gp_card if g['dt'] < PERIOD_START]
 
 # ================================================================= 1) KARTY: Renteon CC <-> GP
@@ -86,10 +102,12 @@ def assign(pairs, status):
         match_cc[rid] = (status, gids, note); used_g.update(gids); n += 1
     return n
 
-idx = defaultdict(list)  # (office, currency, cents) -> gp rows
-for g in gp_card_in: idx[(g['office'], g['currency'], cents(g['amount_gross']))].append(g)
+idx = defaultdict(list)  # (office, currency, cents) -> gp rows  (bez D – to jsou jen zápočty vratek)
+for g in gp_card_in:
+    if g.get('tx_type') != 'D': idx[(g['office'], g['currency'], cents(g['amount_gross']))].append(g)
 idx_any = defaultdict(list)
-for g in gp_card_in: idx_any[(g['currency'], cents(g['amount_gross']))].append(g)
+for g in gp_card_in:
+    if g.get('tx_type') != 'D': idx_any[(g['currency'], cents(g['amount_gross']))].append(g)
 
 def passes_exact(max_minutes=None, max_days=None, any_office=False):
     pairs = []
@@ -123,6 +141,18 @@ stats_cc['P1_presne'] = assign(passes_exact(max_minutes=30), 'SPÁROVÁNO')
 stats_cc['P2_den'] = assign(passes_exact(max_days=1), 'SPÁROVÁNO')
 stats_cc['P3_posun5d'] = assign(passes_exact(max_days=5), 'SPÁROVÁNO – posun data')
 stats_cc['P4_jina_pobocka'] = assign(passes_exact(max_days=1, any_office=True), 'SPÁROVÁNO – jiná pobočka/terminál')
+# PR: vratky/dobropisy na kartu vs. GP R/C – datum Renteonu v období výpisu GP (GP uvádí datum původní platby)
+pairs = []
+for r in cc:
+    if r['rid'] in match_cc or r['Amount'] >= 0: continue
+    for g in idx_any[(r['CurrencyCode'], cents(r['Amount']))]:
+        if g['gid'] in used_g or g.get('tx_type') not in ('R', 'C'): continue
+        in_per = g['p_from'] and g['p_from'] - timedelta(days=5) <= r['dt'] <= g['p_to'] + timedelta(days=6)
+        if not (in_per or abs((g['dt'] - r['dt']).days) <= 5): continue
+        card_ok = r.get('CardLast4') and r.get('CardLast4') == g['card_last4']
+        pairs.append(((0 if card_ok else 1) * 1e9 + abs((g['eff'] - r['dt']).total_seconds()), r['rid'], [g['gid']],
+                      (f"GP {'chargeback' if g.get('tx_type') == 'C' else 'vratka'} ve výpisu {g['source_file']} s datem původní platby {g['date']}" if g.get('orig_date') else None)))
+stats_cc['PR_vratky'] = assign(pairs, 'SPÁROVÁNO – vratka/chargeback')
 
 # P5: součet více Renteon plateb téže rezervace v jeden den = 1 GP transakce
 pairs = []
@@ -360,7 +390,7 @@ for b in bank:
         if br: b['source'] = 'BROKER'; b['broker'] = br
 
 # ---------------- 2a) Brokeři – měsíční saldo
-CWI_ZAPOCET = {}
+CWI_ZAPOCET = {'PRG/26/153': 'Carwiz International – započteno v platbě RX → Carwiz 05.02.2026 (jejich 7/VVP1 + 1020/VVP1 4 796,68 − 2 213,92 = 2 582,76)'}
 for _d in ('PRG/26/885', 'PRG/26/886', 'PRG/26/887', 'PRG/26/1446', 'PRG/26/1447', 'PRG/26/1448', 'PRG/26/1918', 'PRG/26/1919'):
     CWI_ZAPOCET[_d] = 'Carwiz International – započteno (kompenzace CZ, e-mail Carwiz 08/2026: EXPEDIA/CARNECT/RENTCARS, celkem 7 291,09 EUR)'
 for _d in ('001/26/170', '001/26/230', '001/26/502', '001/26/609'):
@@ -570,6 +600,22 @@ for row in cc_rows:
     if best:
         row['Poznámka'] = '; '.join(x for x in [row['Poznámka'], f"možný protějšek v GP: {best[1]['date']} {best[1]['office']} karta {best[1]['card_last4']} ({best[0]:+d} dní)"] if x)
 gp_unmatched = []
+# Přehled vratek a chargebacků v GP: částka × zápočty D (o kolik GP snížil další výplaty) × doklad v Renteonu
+_rid_by_gid = {gg: rid for rid, (stt, gids, _n) in match_cc.items() for gg in gids}
+gp_refunds = []
+for g in sorted([g for g in gp_card_in if g.get('tx_type') in ('R', 'C') and g['amount_gross'] < 0], key=lambda g: (g['merchant_id'], g['eff'])):
+    ds = [gp[x] for x in g.get('d_rows', [])]
+    dsum = round(sum(d['amount_gross'] for d in ds), 2)
+    rid = _rid_by_gid.get(g['gid']); rr = pay[rid] if rid is not None else None
+    if not ds: how = 'Započteno hned v dávce (výplata téhož dne nižší)'
+    elif cents(dsum) == cents(g['amount_gross']): how = f'Započteno v {len(ds)} částech proti dalším příjmům'
+    else: how = f'ZAPOČTENO JEN ČÁSTEČNĚ: {dsum:.2f} z {g["amount_gross"]:.2f} (zbytek v dalším výpisu?)'
+    gp_refunds.append({'Merchant': g['merchant_id'], 'Pobočka': g['office'], 'Typ': {'R': 'vratka', 'C': 'chargeback'}[g['tx_type']],
+                       'Datum v GP': g['dt'], 'Výpis': g['source_file'], 'Karta': g['card_last4'], 'Měna': g['currency'],
+                       'Částka': g['amount_gross'], 'Zápočty D (součet)': dsum if ds else None, 'Počet D': len(ds),
+                       'Zápočet': how, 'Doklad Renteon': rr['FinanceDocumentNumber'] if rr else None,
+                       'Datum Renteon': rr['dt'] if rr else None, 'Rezervace': rr['BookingNumber'] if rr else None,
+                       'Stav': 'SPÁROVÁNO s Renteonem' if rr else ('BEZ DOKLADU V RENTEONU' + (' (chargeback – viz GP poplatky a chargebacky)' if g['tx_type'] == 'C' else ''))})
 _free = [g for g in gp_card_in if g['gid'] not in used_g]
 _pos = [g for g in _free if g['amount_gross'] > 0]; _neg = [g for g in _free if g['amount_gross'] < 0 and g.get('tx_type') != 'D']
 storno = {}
@@ -590,8 +636,18 @@ for g in gp_card_in:
                              'Měna': g['currency'], 'Částka': g['amount_gross'], 'Netto': g['amount_net'], 'Stav': status,
                              'Výpis': g['source_file'], 'Pozn.': f"protipoložka {other['date']} {other['amount_gross']}"})
         continue
-    if neg and g.get('tx_type') == 'D':
-        status = 'GP – úhrada dlužné částky (D) bez páru'
+    if g.get('tx_type') == 'D':
+        p_ = gp[g['parent']] if g.get('parent') is not None else None
+        if p_:
+            status = 'Zápočet vratky/chargebacku proti dalším příjmům (D) – bez dopadu'
+            gp_unmatched.append({'Merchant': g['merchant_id'], 'Pobočka': g['office'], 'Datum': g['dt'], 'Čas': g.get('time'),
+                                 'Karta': g['card_last4'], 'Značka': g.get('brand'), 'Terminál': g.get('terminal_id'), 'Typ': 'D',
+                                 'Měna': g['currency'], 'Částka': g['amount_gross'], 'Netto': g['amount_net'], 'Stav': status, 'Výpis': g['source_file'],
+                                 'Pozn.': f"část {p_.get('tx_type')} {p_['amount_gross']} ({p_['source_file']})"})
+            continue
+        status = 'GP – zápočet (D), původní vratka mimo dodané výpisy'
+    elif neg and g.get('tx_type') == 'C':
+        status = 'CHARGEBACK NA KARTU BEZ ZÁZNAMU V RENTEONU'
     elif neg:
         status = 'VRATKA NA KARTU BEZ ZÁZNAMU V RENTEONU'
     elif abs(g['amount_gross']) <= 1.0:
@@ -629,7 +685,7 @@ results = {
                   'bank_payouts': [brow(b) for b in bank if b['source'] == 'STRIPE' and b['entity'] == 'SK'],
                   'renteon_rows': [{'Datum platby': r['dt'], 'Doklad': r['FinanceDocumentNumber'], 'Rezervace': r['BookingNumber'],
                                     'Partner': r['Partner'], 'Měna': r['CurrencyCode'], 'Částka': r['Amount']} for r in ren_st_sk]},
-    'comgate': [brow(b) for b in comgate], 'cg_rows': cg_rows,
+    'comgate': [brow(b) for b in comgate], 'cg_rows': cg_rows, 'gp_refunds': gp_refunds,
     'unknown_bank_eur': [brow(b) for b in unknown_bank],
     'gp_dups_removed': len(gp_dups), 'gp_card_before_2026': len(gp_card_before),
     'stats_cc': dict(stats_cc),
