@@ -126,7 +126,7 @@ view('Čeká 30.11.',['ČEKÁ – prosincový výpis'])
 TU = json.load(open('brokers/terminal_unmatched.json'))
 tw = wb.create_sheet('Terminál bez dokladu')
 tw['A1'] = 'Transakce z terminálů GP a Comgate bez dokladu v Renteonu – dohledáno proti všem dokladům Renteonu (i jiný typ platby a stornované) a Vyfakturuj'; tw['A1'].font = T
-cats = ['BEZ DOKLADU V RENTEONU', 'DOKLAD STORNOVÁN', 'JINÝ TYP PLATBY', 'PATŘÍ K „CHYBĚJÍCÍ" PLATBĚ', 'FAKTURA VE VYFAKTURUJ', 'BEZ DOPADU – chargeback ↔ stržení', 'BEZ DOPADU – vratka ↔ stržení']
+cats = ['BEZ DOKLADU V RENTEONU', 'CHARGEBACK – DOBROPIS VYSTAVEN', 'DOKLAD STORNOVÁN', 'JINÝ TYP PLATBY', 'PATŘÍ K „CHYBĚJÍCÍ" PLATBĚ', 'FAKTURA VE VYFAKTURUJ', 'BEZ DOPADU – chargeback ↔ stržení', 'BEZ DOPADU – vratka ↔ stržení']
 hdr(tw, 3, ['Kategorie', 'Typ', 'Počet', 'EUR', 'CZK'], [34, 12, 8, 14, 14])
 rows_t = sorted(TU, key=lambda t: (cats.index(t['Kategorie']), t['Typ'], t['Datum']))
 r0 = 4; first = 4 + len({(t['Kategorie'], t['Typ']) for t in TU}) + 3

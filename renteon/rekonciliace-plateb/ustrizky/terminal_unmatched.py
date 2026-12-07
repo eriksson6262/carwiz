@@ -79,6 +79,17 @@ for t in T:
     if k in VF:
         t['Kategorie'] = 'FAKTURA VE VYFAKTURUJ'; t['Doklad Renteon'] = None
         t['Zjištění'] = f'Není v Renteonu, ale je to faktura ve Vyfakturuj {VF[k]} – v pořádku.'
+# chargebacky – dobropisy vystavené v Renteonu 7. 12. 2026 (Schválení celkové, platba kartou se zápornou částkou)
+CB = {('2026-05-20', -131.96): ('PRG/26/4671', 'PRG/26/1067', '26-PRG-699', 'palivo Nafta 91,96 € + služba doplnění paliva 40 € (vrácení 19.5.)'),
+      ('2026-06-22', -241.5): ('PRG/26/4672', 'PRG/26/1638', '26-PRG-468', 'poškození 181,50 € + zpracování poškození 60 € (vrácení 22.6.)'),
+      ('2026-09-11', -1500.0): ('PRG/26/4673', 'PRG/26/3457', '26-PRG-2260', 'poškození 1 440 € + zpracování poškození 60 € (vrácení 11.9.)'),
+      ('2025-11-11', -1707.13): ('PRG/26/4674', 'OSR/25/944', '24-PRG-1671', 'pokuta Rakousko 735,93 Kč + zpracování pokuty 971,20 Kč (přestupek 8.9.2024, doúčtováno až 11.11.2025)')}
+for t in T:
+    k = (t['Datum'].strftime('%Y-%m-%d'), round(t['Částka'], 2))
+    if t['Typ'] == 'chargeback' and k in CB:
+        dn, orig, rez, why = CB[k]
+        t['Kategorie'] = 'CHARGEBACK – DOBROPIS VYSTAVEN'; t['Doklad Renteon'] = dn; t['Rezervace'] = rez
+        t['Zjištění'] = f'Chargeback k dokladu {orig} (rez. {rez}): {why}. Dobropis {dn} vystaven 7.12.2026.'
 for t in T:
     t['Datum'] = t['Datum'].strftime('%Y-%m-%d %H:%M'); t.pop('pair', None)
 json.dump(T, open('brokers/terminal_unmatched.json', 'w'), ensure_ascii=False, indent=1)
