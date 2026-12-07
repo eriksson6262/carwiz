@@ -86,3 +86,6 @@ Data (do `data/`, mimo repo) stažená přes Angular `$http` v Renteonu a ulože
 
 Skripty: `build_collective2.py` (hromadné × platby; Booking podle RC měsíce + REB25, CarTrawler FIFO, Ofran zaokrouhlení), `build_notincoll.py` (faktury brokerům mimo hromadnou; otevřené smlouvy a vrácení po konci poslední hromadné = čeká), `build_unbilled.py` (nevyfakturované položky smluv – pokuty/škody/palivo…), `build_broker_report.py` → `Brokeri_nevyfakturovano_nezaplaceno_2026.xlsx`.
 Poznámka: dlouhodobé smlouvy mají fakturu brokerovi už při výdeji, do hromadné jdou až po uzavření – nepočítat jako chybějící.
+
+### Discover Cars × Travel Drive (od 1. 11. 2026)
+Rezervace vytvořené od 1. 11. 2026 fakturovat Travel Drive GmbH (CHE-132.261.137, Grafenauweg 8, 6300 Zug), starší Discover Car Hire JSC (LV40103690968). Discover posílá report s rozdělením (sloupec PartnerAgreement DCH/TD). `brokeri/split_discover_traveldrive.py` rozdělí odeslaný statement z Renteonu na dva a přidá rezervace s agenturou Travel Drive, které v hromadné chyběly.
