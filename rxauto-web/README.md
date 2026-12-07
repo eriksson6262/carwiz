@@ -199,3 +199,9 @@ Kontrola v Chrome: `?showMobileView=true` (+ `&rc=test-site` pro testovací verz
 - Flexibilní pronájem: nadpis „Co budete potřebovat?“ W 280 (lámal se na „potřebo-vat“); text výhod v repeateru zarovnán vlevo (mobilní nastavení – na webu se zatím neprojevilo, text jde z CMS).
 - Nelze z mobilního editoru: pozadí patičky (video s rukama přes formulář), text copyrightu „©2025 … Wix.com“ – jen z desktopu.
 - 7. 12. 2026 publikováno (mobilní úpravy + pořadí Flotily + denní sazby / Django v konfigurátoru). Ověřeno na živém webu: Flotila mobil 15 852 px (dřív 19 897), konfigurátor Livingstone od 1 990, Delfin od 2 490, Django od 990 Kč/den.
+
+## E-shop – mobilní karta balíčku (8. 12. 2026, test site)
+- Repeater karty: #button12 (Detaily) X 34, #button1x (Koupit) W 120 H 42 X 166 Y 765 → tlačítka vedle sebe; nadpis (#price) X 34; #Image H 170 Y 366; #box2 H 216 Y 538; #container1 H 406.
+- Štítky kategorií (#selectionTags1) zarovnány na střed (mobil). Tlačítko v hlavičce #button11 W 172 (nezajíždí pod menu).
+- Stránka E-shop mobil 18 240 → 12 710 px.
+- „Bez názvu >“ nad hlavičkou na Erikově screenshotu na webu není (v DOM ani editoru) – je to prvek prohlížeče (skupina panelů).
