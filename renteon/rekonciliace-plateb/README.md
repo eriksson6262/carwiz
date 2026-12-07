@@ -49,3 +49,8 @@ python3 build_xlsx.py out.xlsx
 - **Brokeři = hromadné faktury**: `build_collective.py` – součet jednotlivých faktur (BT/TA/PD) po měsících × platby přiřazené k měsíci (NO.RC u Bookingu, ruční OVR podle remittance). Rozhoduje kumulativní rozdíl.
 - **Booking po rezervaci za celý rok** (SPS RC 12/25–10/26, `brokers/booking_sps_rc0..11.xlsx`, `booking_vouchers.json`) – opravný účet po dobropisu Booking vede jako duplicitu, ale původní zaplatí.
 - **Carwiz International**: platíme jim (HR79 2360 0001 1026 5546 9) po odečtení našich pohledávek → list „Carwiz International"; úplný zápočet potřebuje jejich faktury VVP1 (e-maily accounting@carwiz.rent).
+
+## Carwiz International (12/2026)
+- Faktury Carwiz → RX: PDF v e-mailech accounting@carwiz.rent („<měsíc> Invoice 2026"), čísla N/VVP1/10001 (CZ i SK zvlášť); parsování `pdftotext -layout` → `brokers/cwi_invoices.json`.
+- Kompenzace posílá Carwiz e-mailem (Anđa Hincak / Bruno Gajski): 04/2026, 05/2026, 08/2026, 10/2026 – seznam našich dokladů (Expedia/Carnect/Rentcars/Yolcu/BookingAgora) → `CWI_ZAPOCET` v recon.py, `build_cwi.py` páruje faktury × kompenzace × platby (účet Carwiz HR79 2360 0001 1026 5546 9).
+- Booking RC 12_24 je chyba Bookingu – ignorovat.

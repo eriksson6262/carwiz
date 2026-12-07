@@ -38,12 +38,6 @@ add(Entita='CZ', Broker='Booking.com', Období='RC 8_26 (platba 05.10.2026)', **
 add(Entita='CZ', Broker='Booking.com', Období='H1 2026 (oznámeno 28.09.2026)', **{'Rezervace brokera': None, 'Náš doklad': None, 'Rezervace': None,
     'Fakturováno': None, 'Zaplaceno': None, 'Nezaplaceno': 751.05, 'Důvod (broker)': 'Reclaim for overpayments for no-shows H1 2026 (seznam v příloze e-mailu 28.9.)',
     'Stav': 'BUDE STRŽENO', 'Co dělat': 'Termín pro rozporování byl 12.10., Booking 22.10. urgoval. Zatím nestrženo (RC 9_26 zaplacena celá). Projít seznam a případně rozporovat, jinak to strhnou z další platby.'})
-# RC 12_24
-r11 = sps_rows('rc11')
-add(Entita='CZ', Broker='Booking.com', Období='RC 12_24 (SPS z 04.12.2026)', **{'Rezervace brokera': f'{len(r11)} rezervací', 'Náš doklad': f'{r11[0][1]} … {r11[-1][1]}',
-    'Rezervace': None, 'Fakturováno': round(sum(r[11] for r in r11), 2), 'Zaplaceno': 0, 'Nezaplaceno': round(sum(r[12] for r in r11), 2),
-    'Důvod (broker)': 'Unable to process – Unmatched', 'Stav': 'MIMO 2026 – ověřit',
-    'Co dělat': 'Prosinec 2024. Booking 4.12.2026 poslal SPS, kde je všech 41 účtů nezaplacených (Unmatched). Stejný problém jsi řešil 11.11.2025. Ověřit ve výpisech 2025, jestli to přišlo; pokud ne, rozporovat v SPS.'})
 # RC 10_26 platba
 add(Entita='CZ', Broker='Booking.com', Období='RC 10_26 (SPS 17.11.2026)', **{'Rezervace brokera': '110 řádků', 'Náš doklad': None, 'Rezervace': None,
     'Fakturováno': None, 'Zaplaceno': None, 'Nezaplaceno': 9537.96, 'Důvod (broker)': 'Schváleno k úhradě', 'Stav': 'ČEKÁ – splatnost',

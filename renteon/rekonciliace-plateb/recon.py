@@ -390,11 +390,20 @@ for b in bank:
         if br: b['source'] = 'BROKER'; b['broker'] = br
 
 # ---------------- 2a) Brokeři – měsíční saldo
-CWI_ZAPOCET = {'PRG/26/153': 'Carwiz International – započteno v platbě RX → Carwiz 05.02.2026 (jejich 7/VVP1 + 1020/VVP1 4 796,68 − 2 213,92 = 2 582,76)'}
-for _d in ('PRG/26/885', 'PRG/26/886', 'PRG/26/887', 'PRG/26/1446', 'PRG/26/1447', 'PRG/26/1448', 'PRG/26/1918', 'PRG/26/1919'):
-    CWI_ZAPOCET[_d] = 'Carwiz International – započteno (kompenzace CZ, e-mail Carwiz 08/2026: EXPEDIA/CARNECT/RENTCARS, celkem 7 291,09 EUR)'
-for _d in ('001/26/170', '001/26/230', '001/26/502', '001/26/609'):
-    CWI_ZAPOCET[_d] = 'Carwiz International – započteno (kompenzace SK CARNECT 640,41 EUR, potvrzeno 21.9.)'
+CWI_ZAPOCET = {}
+_K = {'K04': 'kompenzace 04/2026 (e-mail Carwiz 17.–20.4.)', 'K05': 'kompenzace 05/2026 (e-mail 20.5., doplatek 25.5. 2 414,53)',
+      'K08': 'kompenzace 08/2026 (e-mail 11.8., doplatek 19.8. 12 995,67)', 'K10': 'kompenzace 10/2026 (e-mail 9.10., doplatek 29.10. 10 408,74)',
+      'K10S': 'kompenzace 10/2026 SK (e-mail 9.10., doplatek 29.10. 4 476,08)', 'K04S': 'kompenzace 04/2026 SK (doplatek 19.5. 3 743,95)'}
+for _d, _k in {'PRG/26/153': 'K04', 'PRG/26/292': 'K04', 'PRG/26/293': 'K04', 'PRG/26/430': 'K05', 'PRG/26/431': 'K05', 'PRG/26/627': 'K05', 'PRG/26/628': 'K05',
+               'PRG/26/885': 'K08', 'PRG/26/886': 'K08', 'PRG/26/887': 'K08', 'PRG/26/1446': 'K08', 'PRG/26/1447': 'K08', 'PRG/26/1448': 'K08', 'PRG/26/1919': 'K08',
+               'PRG/26/1917': 'K10', 'PRG/26/1918': 'K10', 'PRG/26/2800': 'K10', 'PRG/26/295': 'K10',
+               '001/26/29': 'K04S', '001/26/95': 'K04S', '001/26/170': 'K10S', '001/26/230': 'K10S', '001/26/502': 'K10S', '001/26/609': 'K10S', '001/26/961': 'K10S'}.items():
+    CWI_ZAPOCET[_d] = 'Carwiz International – započteno: ' + _K[_k]
+CWI_ZAPOCET['PRG/26/153'] += ' jako 2 202,76 (+ dobropis 11,16); srážku z platby 5.2. Carwiz neuznal'
+CWI_ZAPOCET['PRG/26/2801'] = 'Carwiz International – ČÁSTEČNĚ: v kompenzaci 10/2026 jen Expedia červenec 2 654,02 z 4 013,24 → rozdíl 1 359,22 nezapočten'
+CWI_ZAPOCET['PRG/26/296'] = 'Carwiz International – NEZAPOČTENO: Carwiz 20.4. psal, že fakturu PRG/26/296 nemá – poslat a započíst'
+for _d in ('PRG/26/3465', 'PRG/26/3883', 'PRG/26/4353', '001/26/1077', '001/26/1243'):
+    CWI_ZAPOCET[_d] = 'Carwiz International – OTEVŘENO: zatím v žádné kompenzaci (příští zápočet proti fakturám 998/1036/1142, SK 999/1053/1143)'
 bt_like = [r for r in pay if r['PaymentTypeCode'] in ('BT', 'TA', 'PD')]
 broker_pay = [r for r in bt_like if broker_of_partner(r['Partner'])]
 direct_pay = [r for r in bt_like if not broker_of_partner(r['Partner'])]
@@ -447,7 +456,7 @@ for r in direct_pay:
     elif r['Amount'] < 0: status = 'Vratka/dobropis (neověřuje se proti příjmům)'
     elif r['dt'] > BANK_END: status = 'MIMO OBDOBÍ (prosinec – výpis banky ještě není)'
     elif (r.get('Client') or '').lower().startswith('carwiz international'):
-        status = CWI_ZAPOCET.get(r['FinanceDocumentNumber'], 'Carwiz International – ZÁPOČET NEDOLOŽEN (v bance ani v kompenzacích nenalezeno)')
+        status = CWI_ZAPOCET.get(r['FinanceDocumentNumber'], 'Carwiz International – NEDOLOŽENO')
     else: status = 'NEDOHLEDÁNO V BANCE'
     direct_rows.append({'Entita': r['entity'], 'Pobočka': r['OfficeCode'], 'Datum platby': r['dt'], 'Typ platby': r['PaymentTypeCode'],
                         'Doklad': r['FinanceDocumentNumber'], 'Rezervace': r['BookingNumber'], 'Partner': r['Partner'], 'Klient': r.get('Client'), 'Zapsal': r.get('UserCharged'),
