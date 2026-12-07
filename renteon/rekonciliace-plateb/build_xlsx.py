@@ -34,6 +34,17 @@ for r in R['cc_rows']:
     r['Stav'] = VLAB[m['Ověřený stav']]
     r['Poznámka'] = m['Zjištění'] + (f" Přijato: {m['GP/Comgate transakce']}." if m['GP/Comgate transakce'] else '')
     if m['GP/Comgate transakce']: r['GP částka'] = m['Přijato (GP/Comgate)']
+TV = json.load(open('/home/claude/recon/brokers/transfers_verified.json')) if os.path.exists('/home/claude/recon/brokers/transfers_verified.json') else {}
+for r in R['direct_rows']:
+    r['Ověření ústřižkem'] = None
+    t = TV.get(r['Doklad'])
+    if not t: continue
+    r['Stav'] = {'KARTA': 'SPÁROVÁNO – zaplaceno kartou (v Renteonu chybně jako převod)', 'DUPLICITA': 'Duplicitní zápis – platba už je v Renteonu jako karta (bez dopadu)', 'CHYBÍ': 'NEDOHLEDÁNO V BANCE'}[t['typ']]
+    if t['gp']:
+        g = t['gp']; _used_gp.add((g['dt'], g['card'], round(g['amt'], 2)))
+        r['Banka datum'] = g['dt']; r['Banka účet'] = f"GP terminál {g['term']}"; r['Banka protistrana'] = f"karta *{g['card']}"
+    r['Ověření ústřižkem'] = t['note']
+for r in R['direct_rows']: r.setdefault('Ověření ústřižkem', None)
 R['gp_unmatched'] = [g for g in R['gp_unmatched'] if (g['Datum'][:16], g['Karta'], round(g['Částka'], 2)) not in _used_gp]
 for g in R['gp_all_rows']:
     if (g['Datum'][:16], g['Karta'], round(g['Částka'], 2)) in _used_gp: g['Spárováno s Renteonem'] = 'ano (dle ústřižku/karty)'
@@ -121,7 +132,7 @@ for r in R['adm_rows']: r['Měsíc'] = (r['Datum'] or '')[:7]
 ws_adm, adm_cols = table('GP poplatky a chargebacky', R['adm_rows'], ['Merchant', 'Pobočka', 'Datum', 'Měsíc', 'Kategorie', 'Popis', 'Typ', 'Měna', 'Částka', 'Výpis'], status_col=None)
 ws_br, br_cols = table('Brokeri saldo', R['broker_rows'], status_col=None)
 ws_bm, bm_cols = table('Brokeri po mesicich', R['broker_month'], status_col=None)
-ws_dp, dp_cols = table('Prime prevody', R['direct_rows'], widths={'Stav': 50})
+ws_dp, dp_cols = table('Prime prevody', R['direct_rows'], widths={'Stav': 50, 'Ověření ústřižkem': 80})
 ws_st, st_cols = table('Stripe CZ Renteon-Stripe', R['stripe_rows'])
 ws_su, su_cols = table('Stripe bez Renteonu', R['stripe_unmatched'], widths={'Stav': 50})
 table('Stripe refundy', R['stripe_refunds'], status_col=None)
@@ -305,6 +316,8 @@ lines = [
     ('BANKA – brokeři a převody', None),
     ('Prime prevody', 'SPÁROVÁNO', False, 'G', 'Přímý převod klienta nalezen v bance'),
     ('Prime prevody', 'NEDOHLEDÁNO V BANCE', False, 'R', 'Převod podle Renteonu, v bance nenalezen'),
+    ('Prime prevody', 'SPÁROVÁNO – zaplaceno kartou', True, 'G', 'Podle ústřižku zaplaceno kartou (v GP), v Renteonu chybně jako převod'),
+    ('Prime prevody', 'Duplicitní zápis', True, 'X', 'Stejná platba zapsána 2× (převod i karta) – bez dopadu'),
     ('Prime prevody', 'Carwiz International – započteno', True, 'G', 'Doloženo kompenzací s Carwiz International (e-maily 08–09/2026)'),
     ('Prime prevody', 'Carwiz International – NEZAPOČTENO', True, 'R', 'PRG/26/296 – Carwiz fakturu nemá'),
     ('Prime prevody', 'Carwiz International – ČÁSTEČNĚ', True, 'R', 'PRG/26/2801 – započteno jen 2 654,02 z 4 013,24'),

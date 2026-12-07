@@ -103,6 +103,16 @@ for r in rows:
     if x:
         res[r['Doklad']] = x
 
+# dokončení předautorizace jiný den: předautorizace při převzetí, completion (škoda/doúčtování) až při vrácení,
+# v Renteonu zapsáno ještě později → stejná karta, completion až 60 dní před zápisem v Renteonu
+for r in rows:
+    if r['Doklad'] in res or not card(r) or r['Částka'] < 0:
+        continue
+    x = pick(r, lambda g, dd, r=r: g['card'] == card(r) and -60 <= dd <= 3 and g['src'] == 'GP',
+             'Dokončení předautorizace v jiný den (karta sedí)')
+    if x:
+        res[r['Doklad']] = x
+
 for r in rows:
     if r['Doklad'] in res:
         continue

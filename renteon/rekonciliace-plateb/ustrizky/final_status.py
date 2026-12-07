@@ -14,6 +14,12 @@ for ent, f in (('CZ', 'slips/cz_index.json'), ('SK', 'slips/sk_index.json')):
             IMG[(ent, d)] = IMG.get((ent, d), 0) + 1
 
 
+IMGB = {}
+for ent, f in (('CZ', 'slips/cz_index.json'), ('SK', 'slips/sk_index.json')):
+    for k, v in json.load(open(f)).items():
+        IMGB[(ent, v['bnum'])] = IMGB.get((ent, v['bnum']), 0) + 1
+
+
 def gp(prefix, card, amt):
     for g in R['gp_all_rows']:
         if g['Datum'].startswith(prefix) and (card is None or g['Karta'] == card) and abs(g['Částka'] - amt) < 0.005:
@@ -31,6 +37,9 @@ def cg(prefix, amt):
 F, D, P, C, X = 'NALEZENO', 'NALEZENO – JINÁ ČÁSTKA', 'PŘEDAUTORIZACE NEDOKONČENA', 'ČEKÁ – prosincový výpis', 'CHYBÍ'
 # ruční závěry z prohlídky ústřižků (doklad → (kategorie, transakce, poznámka, dopad))
 MAN = {
+    'PRG/26/1654': ([gp('2026-05-23 15:15', '3843', 1000.0)], 'Ústřižky rez. 26-OSR-120 (foto DNG): předaut. 1 000 € 3.5. 14:32 + PREAUTH COMPLETION 1 000,00 € 23.5. 15:15 T428239 karta 3843. V Renteonu zapsáno až 22.6. a na 1 100 € – víc, než byla předautorizace (dokončit šlo max. 1 000 €).'),
+    'PRG/26/1275': ([gp('2026-05-31 10:11', '6084', 763.63)], 'Ústřižek PREAUTH COMPLETION 763,63 € 31.5. 10:11 T617587 karta 6084 (předaut. 1 500 € 18.5.). V Renteonu překlep 736,63.'),
+    'OSR/26/118': ([gp('2026-05-06 08:32', '2968', 63.98)], 'Ústřižky (jiná verze rezervace 26-OSR-136): předaut. 1 100 € kartou 5241 (zrušena 13.5.) + PRODEJ 63,98 € 6.5. 08:32 T428239 karta 2968. V Renteonu 15,97 € a karta z předautorizace.'),
     'OSR/26/357': ([gp('2026-07-29 10:06', '6862', 663.09)], 'Ústřižek: PRODEJ 663,09 € 29.7. 10:06 T428239 karta 6862. V Renteonu karta z předautorizace (9161) a překlep 663,90.'),
     'PRG/26/1525': ([gp('2026-05-27 14:36', '8967', 37.99)], 'Ústřižek (zrušení předaut. 750 € karta 8967) → platba 37,99 € 27.5. T428239 karta 8967; v Renteonu jiná karta a datum.'),
     'PRG/26/3575': ([gp('2026-09-17 23:12', '1764', 1162.05)], 'Ústřižek: PRODEJ 1 162,05 € 17.9. 23:12 T476426 karta 1764 (předaut. kartou 6463). Překlep 1162,50.'),
@@ -53,8 +62,10 @@ SPECIAL = {
     'OSR/26/459': ('VRATKA NEPROBĚHLA', 'Ústřižky jen zrušení předautorizace 1 200 € (18.8.); vratka 60 € na kartu neproběhla – peníze zůstaly RX Auto (klient je nedostal).'),
     'OSR/26/518': (X, 'Ústřižek patří k platbě 73,98 € Comgate 26.8. (doklad OSR/26/483); k 71,04 € ústřižek není.'),
     'OSR/26/524': (X, 'Ústřižky jen Comgate předaut. 700 € + prodej 250 € 24.8. (spárováno s OSR/26/478); k 140 € ústřižek není.'),
-    'OSR/26/652': (X, 'Ústřižky jen Comgate prodej 99,82 € 22.9. (OSR/26/598) a předaut. 900 €; k 19,95 € ústřižek není.'),
+    'OSR/26/652': (X, 'Ústřižky jen Comgate prodej 99,82 € 22.9. (OSR/26/598), předaut. 900 € a její zrušení 5.10.; k 19,95 € ústřižek není.'),
+    'OSR/26/693': (X, 'Ústřižek jen zrušení předautorizace 200 € kartou 8774 (26.10.); k 59,29 € ústřižek není, karta 8774 v GP není.'),
     'OSR/26/659': (X, 'Ústřižky jen předaut. 200 € / prodej 282 € 25.8. (spárováno jinde) a zrušení; k 1 736,17 Kč ústřižek není.'),
+    'PRG/26/2627': (P, 'Ústřižek (jiná verze rezervace 26-PRG-2117) je PŘEDAUTORIZACE 206,77 € 5.8. 08:18 T476426 karta 3698 (+ předaut. 200 €); dokončení v GP není. Klient pak zaplatil 1 721,15 Kč (OSR/26/417).'),
     'PRG/26/4259': (P, 'Ústřižek je PŘEDAUTORIZACE 60 € (27.10. 17:57 T617587 karta 2941), dokončení (completion) chybí – peníze nestrženy.'),
     'PRG/26/1110': (P, 'Ústřižek je PŘEDAUTORIZACE 60 € (21.5. 12:39 T617587 karta 8579), nedokončena – peníze nestrženy.'),
     'PRG/26/1307': (P, 'Ústřižek je PŘEDAUTORIZACE 60,02 € (2.6. 10:16 T476426 karta 7108), nedokončena – peníze nestrženy.'),
@@ -70,7 +81,7 @@ for k, v in cj.items():
     CAND[k] = [x.split('[')[0].strip() for x in v['c'] if 'karta' in x]
 out = []
 for r in M:
-    d = r['Doklad']; a = r['Částka']; n = IMG.get((r['Entita'], d), 0)
+    d = r['Doklad']; a = r['Částka']; n = max(IMG.get((r['Entita'], d), 0), IMGB.get((r['Entita'], r['Smlouva / rezervace']), 0))
     tx, note, cat = [], '', None
     if d in MAN:
         tx, note = MAN[d]
@@ -130,3 +141,16 @@ for k, v in s.items():
     print(f'{k:35s} {v[0]:3d}  chybí EUR {v[1]:9.2f}  CZK {v[2]:10.2f}')
 tot = [sum(o['Skutečně chybí'] or 0 for o in out if o['Měna'] == c) for c in ('EUR', 'CZK')]
 print('CELKEM skutečně chybí EUR %.2f CZK %.2f' % tuple(tot))
+
+# převody (TA/BT) nedohledané v bance – ověření ústřižky ve všech verzích rezervace
+TR = {
+    'OSR/26/168': ('KARTA', gp('2026-06-03 14:47', '3699', 101.13), 'Ústřižek: PRODEJ 101,13 € 3.6. 14:47 T428239 karta 3699 – zaplaceno kartou, v Renteonu chybně jako převod (TA).'),
+    'OSR/26/680': ('KARTA', gp('2026-08-07 16:20', '9009', 391.38), 'Ústřižek: PRODEJ 391,38 € 7.8. 16:20 T428239 karta 9009 – zaplaceno kartou, v Renteonu chybně jako převod (TA) a až 12.10.'),
+    '001/26/51': ('KARTA', gp('2026-01-20 16:54', '7800', 105.79), 'Ústřižek (rez. 26-001-68): PLATBA 105,79 € 20.1. 16:54 T11292316 karta 7800 – zaplaceno kartou, v Renteonu chybně jako převod (TA).'),
+    '001/26/270': ('KARTA', gp('2026-04-27 20:05', '6048', 168.85), 'Ústřižek: PLATBA 168,85 € 27.4. 20:05 T11292316 karta 6048 – zaplaceno kartou, v Renteonu chybně jako převod (TA).'),
+    '001/26/1000': ('KARTA', gp('2026-07-08 13:24', '2904', 1534.43), 'Ústřižek: PLATBA 1 534,43 € 8.7. 13:24 T11292316 karta 2904 – zaplaceno kartou, v Renteonu chybně jako převod (BT) a až 21.9.'),
+    'PRG/26/3189': ('DUPLICITA', None, 'Ústřižek: PRODEJ 175,68 € 30.8. 18:22 T476426 karta 6723 – tato platba je v Renteonu už jako karta (PRG/26/3191, spárováno). Převod TA je druhý zápis téže platby.'),
+    'PRG/26/3776': ('DUPLICITA', None, 'Ústřižek: PRODEJ 144,67 € 30.9. 10:22 T476426 karta 5164 – tato platba je v Renteonu už jako karta (PRG/26/3778, spárováno). Převod TA je druhý zápis téže platby.'),
+    'PRG/26/4529': ('CHYBÍ', None, 'Ústřižky jen zrušení předautorizace 750 € (24.6.); k převodu 71,03 € doklad není, v bance ani GP nenalezen.'),
+}
+json.dump({k: {'typ': t, 'gp': g, 'note': n} for k, (t, g, n) in TR.items()}, open('brokers/transfers_verified.json', 'w'), ensure_ascii=False, indent=1)

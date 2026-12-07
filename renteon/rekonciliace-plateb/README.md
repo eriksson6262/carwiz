@@ -67,3 +67,7 @@ python3 build_xlsx.py out.xlsx
 4. `slipconfirm.py` – potvrzení podle OCR ústřižku (karta/čas/terminál), `sheet.py` – náhledy ústřižků po dokladech pro ruční kontrolu.
 5. `final_status.py` – ruční závěry z prohlídky ústřižků + finální stav → `brokers/missing_verified.json`; `build_xlsx.py` ho promítne do všech listů, `build_missing.py` udělá samostatný výpis po smlouvách.
 Typické chyby v Renteonu: zapsaná karta z předautorizace místo karty, kterou se platilo; datum zápisu ≠ datum platby; překlep v číslicích; předautorizace zapsaná jako platba a nikdy nedokončená.
+
+**Pozor (zjištěno 7. 12.):** přílohy v Renteonu jsou u jednotlivých *verzí* rezervace – stahovat ze všech verzí (`booking/getSimpleList` s `SearchText`=číslo rezervace → každé `Id` → `GetAttachedDocuments`). Fotky bývají i HEIC/DNG (pillow-heif, z DNG vytáhnout vložený JPEG).
+Předautorizace se často dokončuje (PREAUTH COMPLETION) až při vrácení vozu, o dny až týdny později – párovat stejnou kartou do 60 dní před zápisem v Renteonu.
+Převody (TA/BT) nedohledané v bance ověřit i proti GP: často jde o platbu kartou zapsanou jako převod, nebo o druhý zápis téže karetní platby.
