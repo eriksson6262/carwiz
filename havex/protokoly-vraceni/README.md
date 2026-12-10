@@ -47,6 +47,13 @@ Zpracování protokolů o vrácení vozidel, které posílá HAVEX Mobility (pet
    Tabulky `Ukonceni_PS_Kooperativa_<datum>.xlsx` / `Ukonceni_PS_Generali_<datum>.xlsx` (sloupce: Č., RZ, Vozidlo, VIN, č. PS, č. návrhu/flotila, vlastník, datum vrácení) + podepsané protokoly `RZ.pdf`. 25. 11. 2026 dohnáno 8× Koop (vč. 8H85002/8H85008/8H85103/8H85117 vrácených v srpnu–září) a 2× Generali (8H84668, 8H84700).
    Vozy Carnetto RX vrácené přes AUTOCENTRUM Jičín (Šulcová, „ukončení HAV“ + čestné prohlášení) = Generali RS 6287974108 (Herrmann). Čísla podsmluv: „Detailní vyúčtování pojistného“ (info@carnetto.cz, 1. den v měsíci, `Vyuctovani - detailni sestava.htm`) – párovat podle VIN. E-mail = přeposlání mailu ACJC (příloha čestného prohlášení) s výčtem RZ – VIN – podsmlouva, předmět „Carnetto RX – žádost o ukončení pojištění N vozidel (RS 6287974108)“, ukončení ke dni čestného prohlášení. Účet info@carnetto.cz se ve Sparku nesynchronizuje (prázdný) – když podsmlouvy nejsou po ruce, stačí RZ – VIN (Herrmann dohledá).
 
+8. **Poznámky 10. 12. 2026**
+   - Pole „Uživatel“ v protokolu HAVEX = rychlé vodítko: „RX Auto, s.r.o. Maďarsko“ = Fabian (vždy ověřit ve Vyfakturuj).
+   - Ruční pokyn „plná spoluúčast 10 000 Kč za každou PU“ (i když je oprava levnější): v `data.json` u vozu `"spu_flat": true` (+ případně upravit `pu_count`, např. 9H06188 = 2 PU, i když HAVEX počítal 1).
+   - Faktura přes kopii FA 20262074 (`/faktury/crud/13313741/kopie/`) – formulář vrací datum dnes, ale POST s `vfiCreated`/`vfiTaxablePeriod` = datum protokolu projde; splatnost min. 10 dní od dneška.
+   - PDF faktury stažené z vestavěného prohlížeče (`a.download`) se do `~/Downloads` neuloží – Spark je nenajde. Fakturu je potřeba přiložit ručně nebo mít připojenou složku Downloads.
+   - Výnosy RX vozu bez reportu: `api/carActivity/getSimpleList?CarId=` → unikátní `BookingId` → `api/booking/<id>`: `Total − TotalVat` (bez DPH), `TotalRent`; € × 24,3. Splátka HAVEX z platebního kalendáře „PK <smlouva>.pdf“ (e-maily „Přehled zápůjček … odebrané napřímo“).
+
 ## Spuštění
 ```
 python3 parse.py data/data.json data/*"Protokol o vraceni vozidla.pdf"

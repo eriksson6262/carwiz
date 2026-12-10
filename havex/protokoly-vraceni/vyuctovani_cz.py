@@ -80,7 +80,7 @@ def build(d, out, stamp):
         rows = [[Paragraph("<b>Pojistná událost</b>", N), Paragraph("<b>Orientační cena</b>", R), Paragraph("<b>Spoluúčast</b>", R)]]
         if n == len(P):
             for desc, c in P:
-                sp = SPU_FLAT if c >= SPU_FLAT else min(round(c * PU_MARKUP, 2), SPU_FLAT); sumB += sp
+                sp = SPU_FLAT if (c >= SPU_FLAT or d.get("spu_flat")) else min(round(c * PU_MARKUP, 2), SPU_FLAT); sumB += sp  # spu_flat: plná spoluúčast 10 000 Kč za PU (ruční pokyn)
                 rows.append([Paragraph(esc(nice(desc)), N), Paragraph(fmt(c), R), Paragraph(fmt(sp), R)])
         else:
             tc = sum(c for _, c in P); sumB = SPU_FLAT * n if tc >= SPU_FLAT * n else min(round(tc * PU_MARKUP, 2), SPU_FLAT * n)
