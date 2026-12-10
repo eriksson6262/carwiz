@@ -51,7 +51,8 @@ Zpracování protokolů o vrácení vozidel, které posílá HAVEX Mobility (pet
    - Pole „Uživatel“ v protokolu HAVEX = rychlé vodítko: „RX Auto, s.r.o. Maďarsko“ = Fabian (vždy ověřit ve Vyfakturuj).
    - Ruční pokyn „plná spoluúčast 10 000 Kč za každou PU“ (i když je oprava levnější): v `data.json` u vozu `"spu_flat": true` (+ případně upravit `pu_count`, např. 9H06188 = 2 PU, i když HAVEX počítal 1).
    - Faktura přes kopii FA 20262074 (`/faktury/crud/13313741/kopie/`) – formulář vrací datum dnes, ale POST s `vfiCreated`/`vfiTaxablePeriod` = datum protokolu projde; splatnost min. 10 dní od dneška.
-   - PDF faktury stažené z vestavěného prohlížeče (`a.download`) se do `~/Downloads` neuloží – Spark je nenajde. Fakturu je potřeba přiložit ručně nebo mít připojenou složku Downloads.
+   - PDF faktury stažené z vestavěného prohlížeče (`a.download`) se do `~/Downloads` neuloží – Spark je nenajde. Náhradní postup (10. 12. 2026): fakturu poslat přímo z Vyfakturuj (POST `/system/datapopup/vf/invoices/sendMail/` s `id`, `mailPatternId=1004` → formulář `sendInvoice[...]`, PDF jako příloha, adresy penzugy@ + cc Pszota jsou v odběrateli) a Damage statement + protokol kontroly poslat zvlášť Sparkem z faktury@ (soubory přes Drive `RX Auto Claude/faktury/Fabian <datum>`).
+   - Vozy Carnetto Kamiq (EURO FLEET SERVIS / ŠkoFIN) mají kromě Generali RS 6287974108 i pojistku Kooperativy v IS 6667100466 (např. 8H85895, 8H85910, 8H85919) – při vrácení přes ACJC ukončit obě.
    - Výnosy RX vozu bez reportu: `api/carActivity/getSimpleList?CarId=` → unikátní `BookingId` → `api/booking/<id>`: `Total − TotalVat` (bez DPH), `TotalRent`; € × 24,3. Splátka HAVEX z platebního kalendáře „PK <smlouva>.pdf“ (e-maily „Přehled zápůjček … odebrané napřímo“).
 
 ## Spuštění
