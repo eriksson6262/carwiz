@@ -1489,7 +1489,7 @@ def vyplnit_smlouvu(osobni_data, smlouva_data, output_path):
         return None, str(e)
 
 # Cesty, které vyžadují roli admin
-ADMIN_POST = {"/api/restart", "/api/shutdown", "/api/users/save", "/api/history/delete"}
+ADMIN_POST = {"/api/restart", "/api/shutdown", "/api/users/save", "/api/history/delete", "/api/vyfakturuj-config"}
 ADMIN_GET = {"/uzivatele", "/api/users", "/api/audit"}
 # Akce, které se zapisují do auditu (cesta → popis)
 AUDIT_AKCE = {
@@ -1795,6 +1795,27 @@ class AppHandler(BaseHTTPRequestHandler):
         if path in ADMIN_POST and self.user["role"] != "admin":
             return self._json({"error": "Jen pro administrátora."}, 403)
 
+        if path == "/api/vyfakturuj-config":
+            # přístup do Vyfakturuj zadaný adminem v aplikaci → vyfakturuj_config.json (jen na tomto počítači)
+            email = (body.get("email") or "").strip()
+            api_key = (body.get("api_key") or "").strip()
+            if not email or not api_key:
+                return self._json({"error": "Vyplň e-mail i API klíč."}, 400)
+            cfg = {"email": email, "api_key": api_key}
+            try:
+                vyfakturuj_request("GET", "/contact/", cfg, params={"rows_limit": 1})
+            except Exception as e:
+                return self._json({"error": f"Vyfakturuj přístup odmítl – zkontroluj e-mail a klíč. ({e})"}, 400)
+            tmp = VYFAKTURUJ_CONFIG_FILE + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(cfg, f)
+            os.replace(tmp, VYFAKTURUJ_CONFIG_FILE)
+            try:
+                os.chmod(VYFAKTURUJ_CONFIG_FILE, 0o600)
+            except Exception:
+                pass
+            self._audit("nastavení přístupu do Vyfakturuj", cil=email)
+            return self._json({"success": True})
         if path == "/api/users/save":
             try:
                 u = auth.uloz_uzivatele(body.get("login"), jmeno=body.get("jmeno"), role=body.get("role"),

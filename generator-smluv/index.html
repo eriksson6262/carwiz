@@ -471,6 +471,23 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="modalVyfCfg" style="z-index:400">
+  <div class="modal">
+    <div class="modal-icon">🔑</div>
+    <div class="modal-title">Přístup do Vyfakturuj</div>
+    <div class="modal-desc">Uloží se jen na Mac mini, do aplikace ani do chatu se nezobrazí. Klíč najdeš ve Vyfakturuj → Nastavení → Propojení → API
+      (<a href="https://app.vyfakturuj.cz/nastaveni/propojeni/api/" target="_blank" style="color:var(--gold)">otevřít</a>).</div>
+    <div class="form-field" style="margin-top:12px"><label class="form-label">E-mail do Vyfakturuj</label>
+      <input class="form-input" id="vcEmail" type="email" autocomplete="off" autocapitalize="none"></div>
+    <div class="form-field"><label class="form-label">API klíč</label>
+      <input class="form-input" id="vcKey" type="password" autocomplete="off"></div>
+    <div id="vcStatus" style="display:none;font-size:13px;margin:8px 0;line-height:1.5"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn-dl primary" id="vcBtn" onclick="ulozitVyfCfg()">Ověřit a uložit</button>
+      <button class="btn-dl secondary" onclick="document.getElementById('modalVyfCfg').classList.remove('show')">Zavřít</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="modalFakturace">
   <div class="modal">
     <div class="modal-icon">🧾</div>
@@ -1550,8 +1567,35 @@ function showVyfakturujStatus(msg, isError){
   box.textContent=(isError?'⚠️ ':'✅ ')+msg;
   box.style.color=isError?'':'var(--green-light, #4caf82)';
   box.style.display='block';
+  if(isError) vyfCfgTlacitko(box, msg);
 }
 
+function otevritVyfCfg(){
+  document.getElementById('vcKey').value=''; const st=document.getElementById('vcStatus'); st.style.display='none';
+  document.getElementById('vcBtn').disabled=false;
+  document.getElementById('modalVyfCfg').classList.add('show');
+}
+async function ulozitVyfCfg(){
+  const st=document.getElementById('vcStatus'), b=document.getElementById('vcBtn');
+  b.disabled=true; st.style.display='block'; st.style.color='var(--grey-light)'; st.textContent='⏳ Ověřuji ve Vyfakturuj…';
+  try{
+    const d=await (await fetch('/api/vyfakturuj-config',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({email:document.getElementById('vcEmail').value,api_key:document.getElementById('vcKey').value})})).json();
+    document.getElementById('vcKey').value='';
+    if(d.success){ st.style.color='var(--green-light)'; st.textContent='✅ Uloženo a ověřeno. Teď můžeš vystavit faktury.';
+      setTimeout(()=>document.getElementById('modalVyfCfg').classList.remove('show'),1200);
+      document.querySelectorAll('.vyf-cfg-hint').forEach(x=>x.remove()); return; }
+    st.style.color='var(--red-light)'; st.textContent=d.error||'Nepovedlo se.';
+  }catch(e){ st.style.color='var(--red-light)'; st.textContent='Nepovedlo se: '+e.message; }
+  b.disabled=false;
+}
+// u chyby „chybí přístup“ nabídni adminovi tlačítko pro zadání
+function vyfCfgTlacitko(el, msg){
+  if(!/Chybí přístup do Vyfakturuj|vyfakturuj_config\.json/.test(msg||'')) return;
+  if(!(typeof CURRENT_USER!=='undefined' && CURRENT_USER.role==='admin')){
+    el.insertAdjacentHTML('beforeend','<div class="vyf-cfg-hint" style="margin-top:6px">Požádej administrátora o zadání přístupu.</div>'); return; }
+  el.insertAdjacentHTML('beforeend','<div class="vyf-cfg-hint" style="margin-top:8px"><button type="button" class="btn-dl secondary" style="padding:8px 14px" onclick="otevritVyfCfg()">🔑 Zadat přístup do Vyfakturuj</button></div>');
+}
 let fakturaceId=null;
 function otevritFakturaci(id){
   const e=allHistory.find(x=>x.id===id); if(!e) return;
@@ -1582,7 +1626,7 @@ async function vystavitFakturaci(){
       e.faktura=d.faktura; b.textContent='✅ Vystaveno';
       ukaz(((d.zpravy&&d.zpravy.length)?d.zpravy.join(' · '):`Faktura „${d.name}" založena.`)+' — odeslat zákazníkovi můžeš z Vyfakturuj.',false);
       try{ renderHistory(allHistory); }catch(_){}
-    } else { b.disabled=false; b.textContent='🧾 Vystavit ve Vyfakturuj'; ukaz(d.error||'Import do Vyfakturuj se nezdařil.',true); }
+    } else { b.disabled=false; b.textContent='🧾 Vystavit ve Vyfakturuj'; ukaz(d.error||'Import do Vyfakturuj se nezdařil.',true); vyfCfgTlacitko(st, d.error); }
   }catch(err){ b.disabled=false; b.textContent='🧾 Vystavit ve Vyfakturuj'; ukaz('Import se nezdařil: '+err.message,true); }
 }
 async function importToVyfakturuj(){
