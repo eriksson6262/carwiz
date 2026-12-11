@@ -805,23 +805,49 @@ def ares_lookup(ico):
     }
 
 
-def load_vyfakturuj_config():
-    """Načte přihlašovací údaje k Vyfakturuj z lokálního souboru (nikdy z chatu/kódu)."""
-    if not os.path.exists(VYFAKTURUJ_CONFIG_FILE):
-        return None, (
-            "Soubor 'vyfakturuj_config.json' nebyl nalezen ve složce generátoru. "
-            "Vytvoř ho podle přiloženého 'vyfakturuj_config.example.json' a doplň "
-            "svůj e-mail a API klíč z https://app.vyfakturuj.cz/nastaveni/propojeni/api/."
-        )
+def _rxauto_tajemstvi(nazev):
+    """Sdílené přihlašovací údaje RX Auto (stejně jako common/rxauto_config.py):
+    proměnná prostředí → macOS Keychain (služba "rxauto") → ~/.rxauto.env."""
+    v = (os.environ.get(nazev) or "").strip()
+    if v:
+        return v
     try:
-        with open(VYFAKTURUJ_CONFIG_FILE, "r", encoding="utf-8") as f:
-            cfg = json.load(f)
-    except Exception as e:
-        return None, f"Soubor 'vyfakturuj_config.json' se nepodařilo načíst: {e}"
-    email = (cfg.get("email") or "").strip()
-    api_key = (cfg.get("api_key") or "").strip()
+        import subprocess
+        r = subprocess.run(["security", "find-generic-password", "-s", "rxauto", "-a", nazev, "-w"],
+                           capture_output=True, text=True, timeout=5)
+        if r.returncode == 0 and r.stdout.strip():
+            return r.stdout.strip()
+    except Exception:
+        pass
+    try:
+        with open(os.path.expanduser("~/.rxauto.env"), encoding="utf-8") as f:
+            for radek in f:
+                k, _, hod = radek.strip().partition("=")
+                if k.strip() == nazev and hod.strip():
+                    return hod.strip().strip('"').strip("'")
+    except Exception:
+        pass
+    return ""
+
+
+def load_vyfakturuj_config():
+    """Přihlašovací údaje k Vyfakturuj: soubor vyfakturuj_config.json ve složce generátoru,
+    jinak sdílené údaje RX Auto (VYFAKTURUJ_EMAIL / VYFAKTURUJ_API_KEY v Keychainu nebo ~/.rxauto.env)."""
+    email = api_key = ""
+    if os.path.exists(VYFAKTURUJ_CONFIG_FILE):
+        try:
+            with open(VYFAKTURUJ_CONFIG_FILE, "r", encoding="utf-8") as f:
+                cfg = json.load(f)
+            email = (cfg.get("email") or "").strip()
+            api_key = (cfg.get("api_key") or "").strip()
+        except Exception as e:
+            return None, f"Soubor 'vyfakturuj_config.json' se nepodařilo načíst: {e}"
+    email = email or _rxauto_tajemstvi("VYFAKTURUJ_EMAIL")
+    api_key = api_key or _rxauto_tajemstvi("VYFAKTURUJ_API_KEY")
     if not email or not api_key:
-        return None, "V souboru 'vyfakturuj_config.json' chybí 'email' nebo 'api_key'."
+        return None, ("Chybí přístup do Vyfakturuj (e-mail a API klíč). Ulož ho na Mac mini do "
+                      "'vyfakturuj_config.json' ve složce generátoru, nebo do Klíčenky "
+                      "(služba 'rxauto', účty VYFAKTURUJ_EMAIL a VYFAKTURUJ_API_KEY).")
     return {"email": email, "api_key": api_key}, None
 
 
