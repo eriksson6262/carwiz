@@ -128,12 +128,12 @@ def load_history():
             return []
     return []
 
-def save_to_history(osobni_data, smlouva_data, filename, firma_data=None, typ_vozidla="osobni"):
+def save_to_history(osobni_data, smlouva_data, filename, firma_data=None, typ_vozidla="osobni", lustrace=None):
     with _DATA_LOCK:
-        return _save_to_history(osobni_data, smlouva_data, filename, firma_data, typ_vozidla)
+        return _save_to_history(osobni_data, smlouva_data, filename, firma_data, typ_vozidla, lustrace)
 
 
-def _save_to_history(osobni_data, smlouva_data, filename, firma_data=None, typ_vozidla="osobni"):
+def _save_to_history(osobni_data, smlouva_data, filename, firma_data=None, typ_vozidla="osobni", lustrace=None):
     history = load_history()
     from datetime import datetime
     entry = {
@@ -202,6 +202,9 @@ def _save_to_history(osobni_data, smlouva_data, filename, firma_data=None, typ_v
     entry["zmeny"] = zmeny[-50:]
     _nk = uloz_nakres(entry["id"], "predani", smlouva_data.get("poskozeni_nakres") or "")
     entry["nakres_predani"] = _nk or (predchozi or {}).get("nakres_predani", "")
+    # výsledek lustrace CEE – aby se u opravy / dalšího nájmu nemusel znovu platit kredit
+    _lus = lustrace if (lustrace and (lustrace.get("pdf_name") or lustrace.get("pocet_exekuci") is not None)) else None
+    entry["lustrace"] = _lus or (predchozi or {}).get("lustrace") or None
     history.insert(0, entry)
     # Zachovej max 200 záznamů
     history = history[:200]
@@ -694,6 +697,62 @@ def uprav_historii(filename=None, cislo=None, **pole):
                 with open(HISTORY_FILE, "w", encoding="utf-8") as f:
                     json.dump(history, f, ensure_ascii=False, indent=2)
                 return e
+    return None
+
+
+LUSTRACE_PLATNOST_DNI = 30   # jak dlouho lze převzít dřívější lustraci stejné osoby
+
+
+def _norm_osoba(s):
+    import unicodedata as _ud
+    s = _ud.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode("ascii").lower()
+    return re.sub(r"[^a-z0-9]+", "", s)
+
+
+def _datum_yyyymmdd(d):
+    m = re.match(r"\s*(\d{1,2})\.\s*(\d{1,2})\.\s*(\d{4})", str(d or ""))
+    if m:
+        return f"{m.group(3)}{int(m.group(2)):02d}{int(m.group(1)):02d}"
+    m = re.match(r"\s*(\d{4})-(\d{2})-(\d{2})", str(d or ""))
+    return f"{m.group(1)}{m.group(2)}{m.group(3)}" if m else ""
+
+
+def najdi_drivejsi_lustraci(jmeno, prijmeni, datum, cislo_smlouvy=""):
+    """Dřívější lustrace téže osoby – u opravy smlouvy vždy, jinak nejvýš LUSTRACE_PLATNOST_DNI dní stará.
+    Vrací dict ve tvaru lustrace_cee() + 'prevzata_z' (datum), nebo None."""
+    import time as _t
+    from datetime import datetime as _dt
+    hist = load_history()
+    # a) oprava téže smlouvy
+    if cislo_smlouvy:
+        for e in hist:
+            if e.get("cislo_smlouvy") == cislo_smlouvy and e.get("lustrace"):
+                l = dict(e["lustrace"]); l.update(cena_halerov=0, kredit_halerov=0, prevzata_z=l.get("datum") or e.get("datum", ""))
+                return l
+    klic = (_norm_osoba(jmeno), _norm_osoba(prijmeni), _datum_yyyymmdd(datum))
+    if not all(klic):
+        return None
+    limit = _t.time() - LUSTRACE_PLATNOST_DNI * 86400
+    # b) stejná osoba v historii (lustrace uložená od 12/2026)
+    for e in hist:
+        l = e.get("lustrace")
+        if not l or not l.get("cas"):
+            continue
+        cele = _norm_osoba(e.get("jmeno"))
+        if cele == klic[0] + klic[1] and _datum_yyyymmdd(e.get("datum_narozeni")) == klic[2] and l["cas"] >= limit:
+            l = dict(l); l.update(cena_halerov=0, kredit_halerov=0, prevzata_z=l.get("datum", ""))
+            return l
+    # c) starší smlouvy: výpis CEE ve složce (cee-osoba-RRRRMMDD-prijmeni-jmeno.pdf)
+    import glob as _g
+    for fp in sorted(_g.glob(os.path.join(SCRIPT_DIR, f"cee-osoba-{klic[2]}-*.pdf")), key=os.path.getmtime, reverse=True):
+        nazev = _norm_osoba(os.path.basename(fp)[len("cee-osoba-") + 9:-4])
+        if nazev == klic[1] + klic[0] and os.path.getmtime(fp) >= limit:
+            txt = _pdf_text(fp, 3)
+            m = re.search(r"Po[čc]et nalezen\w* exeku\w* titul\w*:\s*(\d+)", txt, re.I)
+            pocet = int(m.group(1)) if m else None
+            return {"pocet_exekuci": pocet, "ma_exekuce": bool(pocet), "cena_halerov": 0, "kredit_halerov": 0,
+                    "pdf_name": os.path.basename(fp),
+                    "prevzata_z": _dt.fromtimestamp(os.path.getmtime(fp)).strftime("%d.%m.%Y")}
     return None
 
 
@@ -2300,13 +2359,21 @@ class AppHandler(BaseHTTPRequestHandler):
                 lus = DEMO_LUSTRACE
                 print("🧪 DEMO — lustrace přeskočena")
             elif data.get("skip_lustrace"):
-                lus = {"pocet_exekuci": None, "ma_exekuce": False,
-                       "cena_halerov": 0, "kredit_halerov": 0, "pdf_name": None}
+                # i bez lustrace převezmi dřívější výsledek, pokud existuje (oprava smlouvy)
+                lus = najdi_drivejsi_lustraci(jmeno, prijmeni, datum, (smlouva_data.get("cislo_smlouvy") or "").strip()) or \
+                      {"pocet_exekuci": None, "ma_exekuce": False, "cena_halerov": 0, "kredit_halerov": 0, "pdf_name": None}
                 print("⏭️  Lustrace přeskočena uživatelem")
             else:
-                print(f"🔍 Lustruji {jmeno} {prijmeni} ({datum})...")
-                lus = lustrace_cee(jmeno, prijmeni, datum)
-                print(f"✅ Lustrace: {lus['pocet_exekuci']} exekucí")
+                lus = najdi_drivejsi_lustraci(jmeno, prijmeni, datum, (smlouva_data.get("cislo_smlouvy") or "").strip())
+                if lus:
+                    print(f"♻️  Lustrace převzata z {lus.get('prevzata_z')} – kredit se nečerpá")
+                else:
+                    print(f"🔍 Lustruji {jmeno} {prijmeni} ({datum})...")
+                    lus = lustrace_cee(jmeno, prijmeni, datum)
+                    print(f"✅ Lustrace: {lus['pocet_exekuci']} exekucí")
+                    from datetime import datetime as _dtl
+                    import time as _tl
+                    lus["cas"] = _tl.time(); lus["datum"] = _dtl.now().strftime("%d.%m.%Y")
 
             import unicodedata
             def odstran_diakritiku(s):
@@ -2355,12 +2422,15 @@ class AppHandler(BaseHTTPRequestHandler):
                 sp1, se1 = None, str(e)
 
             if sp:
-                save_to_history(osobni_data, smlouva_data, output_filename, firma_data, typ_vozidla)
+                _lus_hist = None if demo else {k: lus.get(k) for k in ("pocet_exekuci", "ma_exekuce", "pdf_name", "cas", "datum")}
+                if _lus_hist and lus.get("prevzata_z") and not _lus_hist.get("datum"):
+                    _lus_hist["datum"] = lus.get("prevzata_z")
+                save_to_history(osobni_data, smlouva_data, output_filename, firma_data, typ_vozidla, lustrace=_lus_hist)
             return {
                 "success":True,"osobni_data":osobni_data,"demo":demo,
                 "lustrace":{"pocet_exekuci":lus["pocet_exekuci"],"ma_exekuce":lus["ma_exekuce"],
                             "cena_kc":lus["cena_halerov"]/100,"kredit_kc":lus["kredit_halerov"]/100,
-                            "pdf_name":lus["pdf_name"]},
+                            "pdf_name":lus["pdf_name"],"prevzata_z":lus.get("prevzata_z")},
                 "cislo_smlouvy": cislo_smlouvy,
                 "smlouva":{"filename":output_filename if sp else None,"error":se,
                            "filename_v1":output_filename_v1 if sp1 else None,"error_v1":se1,
