@@ -962,6 +962,9 @@ def vyfakturuj_find_or_create_contact(cfg, name, email, phone, ico=None, dic=Non
         raise RuntimeError("Chybí jméno/název zákazníka pro Vyfakturuj.")
     ulice, psc, mesto = _rozdel_adresu(adresa)
     payload = {"name": name}
+    if ico:
+        payload["company"] = name
+        payload["country_code"] = "CZ"
     if email: payload["mail_to"] = email
     if phone: payload["tel"] = phone
     if ulice: payload["street"] = ulice
@@ -970,7 +973,20 @@ def vyfakturuj_find_or_create_contact(cfg, name, email, phone, ico=None, dic=Non
     if ico: payload["IC"] = ico
     if dic: payload["DIC"] = dic
     existing_id = None
+    # firma: nejdřív podle IČO (spolehlivější než název)
+    if ico:
+        try:
+            s_ic = vyfakturuj_request("GET", "/contact/", cfg, params={"IC": ico, "rows_limit": 5})
+            kand = s_ic if isinstance(s_ic, list) else ((s_ic or {}).get("data") or (s_ic or {}).get("items") or [])
+            for c in kand:
+                if isinstance(c, dict) and str(c.get("IC") or "").strip() == str(ico).strip():
+                    existing_id = c.get("id")
+                    break
+        except Exception:
+            pass
     try:
+        if existing_id:
+            raise StopIteration
         search = vyfakturuj_request("GET", "/contact/", cfg, params={"q": name, "rows_limit": 5})
         if isinstance(search, list):
             candidates = search
@@ -982,6 +998,8 @@ def vyfakturuj_find_or_create_contact(cfg, name, email, phone, ico=None, dic=Non
             if isinstance(c, dict) and (c.get("name") or "").strip().lower() == name.lower():
                 existing_id = c.get("id")
                 break
+    except StopIteration:
+        pass
     except Exception:
         pass  # vyhledání se nezdařilo — bezpečně pokračujeme založením nového kontaktu
     if existing_id:
@@ -1033,6 +1051,14 @@ def vyfakturuj_import(osobni_data, smlouva_data, firma_data, vcetne_najmu=False,
     if not nazev_faktury:
         raise RuntimeError("Nepodařilo se sestavit název faktury (chybí SPZ i jméno řidiče).")
 
+    # firma s IČO: aktuální údaje z ARES (název, DIČ, sídlo) – na fakturu se propíšou celé
+    if firma_data and str(firma_data.get("ico") or "").strip():
+        _a = ares_lookup(str(firma_data.get("ico")).strip())
+        if not _a.get("error"):
+            firma_data = dict(firma_data)
+            firma_data["nazev"] = _a.get("nazev") or firma_data.get("nazev")
+            firma_data["dic"] = _a.get("dic") or firma_data.get("dic") or ""
+            firma_data["sidlo"] = _a.get("sidlo") or firma_data.get("sidlo") or ""
     if firma_data and firma_data.get("nazev"):
         contact_name = firma_data.get("nazev")
         contact_ico = firma_data.get("ico")
@@ -1050,6 +1076,13 @@ def vyfakturuj_import(osobni_data, smlouva_data, firma_data, vcetne_najmu=False,
         contact_adresa = (osobni_data.get("adresa") or "")
     contact_id = vyfakturuj_find_or_create_contact(
         cfg, contact_name, contact_email, contact_phone, contact_ico, contact_dic, contact_adresa)
+    # údaje odběratele přímo do dokladu – id_customer doklad jen propojí s adresářem
+    _ul, _psc, _mesto = _rozdel_adresu(contact_adresa)
+    odberatel = {"customer_name": contact_name, "customer_street": _ul, "customer_city": _mesto,
+                 "customer_zip": _psc, "customer_country_code": "CZ"}
+    if contact_ico: odberatel["customer_IC"] = str(contact_ico).strip()
+    if contact_dic: odberatel["customer_DIC"] = str(contact_dic).strip()
+    odberatel = {k: v for k, v in odberatel.items() if v}
 
     def _cislo(x):
         try:
@@ -1112,7 +1145,7 @@ def vyfakturuj_import(osobni_data, smlouva_data, firma_data, vcetne_najmu=False,
         raise RuntimeError("Jistina není sjednána a nájemné není zatrženo — není co vystavit.")
 
     inv = vyfakturuj_request("POST", "/invoice/", cfg, json_body={
-        "id_customer": contact_id, "type": typ_cislo,
+        "id_customer": contact_id, "type": typ_cislo, **odberatel,
         "doc_currency": mena, "doc_calculate_vat": 1, "items": polozky})
     cislo_f = inv.get("number") if isinstance(inv, dict) else None
     zpravy.append(f"První {typ_text}" + (f" č. {cislo_f}" if cislo_f else "")
@@ -1125,6 +1158,7 @@ def vyfakturuj_import(osobni_data, smlouva_data, firma_data, vcetne_najmu=False,
         else:
             payload = {
                 "id_customer": contact_id,
+                **odberatel,
                 "name": nazev_faktury,
                 "type": 2,             # 2 = pravidelná faktura
                 "start_type": 1,       # 1 = přesné datum
@@ -1142,7 +1176,13 @@ def vyfakturuj_import(osobni_data, smlouva_data, firma_data, vcetne_najmu=False,
             }
             if datum_konce and not flexi:
                 payload["date_end"] = datum_konce
-            vyfakturuj_request("POST", "/template/", cfg, json_body=payload)
+            try:
+                vyfakturuj_request("POST", "/template/", cfg, json_body=payload)
+            except RuntimeError:
+                # kdyby šablona nepřijala údaje odběratele, založ ji jen s vazbou na kontakt
+                for k in list(odberatel):
+                    payload.pop(k, None)
+                vyfakturuj_request("POST", "/template/", cfg, json_body=payload)
             zpravy.append(f"Pravidelná měsíční faktura „{nazev_faktury}“ od {_fmt_d(start2)} (2. měsíc dále)")
 
     return {"contact_id": contact_id, "name": nazev_faktury, "zpravy": zpravy}
