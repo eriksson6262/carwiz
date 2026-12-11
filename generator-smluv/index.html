@@ -471,6 +471,25 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="modalFakturace">
+  <div class="modal">
+    <div class="modal-icon">🧾</div>
+    <div class="modal-title">Fakturace ve Vyfakturuj</div>
+    <div class="modal-desc" id="fkDesc"></div>
+    <div id="fkUz" style="display:none;background:rgba(39,174,96,0.1);border:1px solid rgba(39,174,96,0.35);border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0;color:var(--green-light)"></div>
+    <div style="margin:14px 0 8px;font-size:14px">Typ faktury:
+      <label style="margin-left:10px"><input type="radio" name="fkTyp" value="zalohova" checked> zálohová</label>
+      <label style="margin-left:10px"><input type="radio" name="fkTyp" value="bezna"> běžná (ostrá)</label></div>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.5;margin-bottom:14px">
+      <input type="checkbox" id="fkNajem" checked style="margin-top:4px">
+      <span>vystavit i nájemné (1. faktura = kauce + 1. měsíc, pravidelná od 2. měsíce; denně = kauce + celá doba)</span></label>
+    <div id="fkStatus" style="display:none;font-size:13px;line-height:1.5;margin-bottom:12px;padding:10px 12px;border-radius:10px"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn-dl primary" id="fkBtn" onclick="vystavitFakturaci()">🧾 Vystavit ve Vyfakturuj</button>
+      <button class="btn-dl secondary" onclick="document.getElementById('modalFakturace').classList.remove('show')">Zavřít</button>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay" id="modalVraceni">
   <div class="modal">
     <div class="modal-icon">🔁</div>
@@ -1533,6 +1552,39 @@ function showVyfakturujStatus(msg, isError){
   box.style.display='block';
 }
 
+let fakturaceId=null;
+function otevritFakturaci(id){
+  const e=allHistory.find(x=>x.id===id); if(!e) return;
+  fakturaceId=id;
+  const kdo=(e.firma&&e.firma.nazev)?e.firma.nazev:(e.jmeno||'—');
+  document.getElementById('fkDesc').innerHTML=`${kdo}<br><span style="opacity:.7">${e.cislo_smlouvy?'№ '+e.cislo_smlouvy+' · ':''}${e.vozidlo||''}<br>${e.cena||'—'} ${e.mena||'CZK'}/${e.interval_ceny||''} · kauce ${e.jistina||'—'} · ${fmtDatumCz(e.datum_zacatku)||''} – ${fmtDatumCz(e.datum_konce)||''}</span>`;
+  const uz=document.getElementById('fkUz');
+  if(e.faktura){ uz.style.display='block'; uz.textContent=`✅ Už vyfakturováno ${e.faktura.kdy||''}${e.faktura.kdo?' ('+e.faktura.kdo+')':''}: ${e.faktura.nazev||''}. Další vystavení vytvoří nové faktury.`; }
+  else uz.style.display='none';
+  const st=document.getElementById('fkStatus'); st.style.display='none';
+  const b=document.getElementById('fkBtn'); b.disabled=false; b.textContent='🧾 Vystavit ve Vyfakturuj';
+  document.getElementById('modalFakturace').classList.add('show');
+}
+async function vystavitFakturaci(){
+  const e=allHistory.find(x=>x.id===fakturaceId); if(!e) return;
+  if(e.faktura && !confirm('Tato smlouva už je vyfakturovaná. Opravdu vystavit znovu?')) return;
+  if((e.mena||'CZK')!=='CZK' && !confirm(`Smlouva je v ${e.mena} — faktury se vystaví v ${e.mena}. Pokračovat?`)) return;
+  const b=document.getElementById('fkBtn'), st=document.getElementById('fkStatus');
+  b.disabled=true; b.textContent='⏳ Vystavuji...'; st.style.display='none';
+  const ukaz=(t,chyba)=>{ st.style.display='block'; st.textContent=t;
+    st.style.background=chyba?'rgba(192,57,43,0.12)':'rgba(39,174,96,0.1)'; st.style.color=chyba?'var(--red-light)':'var(--green-light)';
+    st.style.border='1px solid '+(chyba?'rgba(192,57,43,0.4)':'rgba(39,174,96,0.35)'); };
+  try{
+    const d=await (await fetch('/api/vyfakturuj-import',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({id:fakturaceId,vcetne_najmu:document.getElementById('fkNajem').checked,
+        typ_dokladu:(document.querySelector('input[name="fkTyp"]:checked')||{}).value||'zalohova'})})).json();
+    if(d.success){
+      e.faktura=d.faktura; b.textContent='✅ Vystaveno';
+      ukaz(((d.zpravy&&d.zpravy.length)?d.zpravy.join(' · '):`Faktura „${d.name}" založena.`)+' — odeslat zákazníkovi můžeš z Vyfakturuj.',false);
+      try{ renderHistory(allHistory); }catch(_){}
+    } else { b.disabled=false; b.textContent='🧾 Vystavit ve Vyfakturuj'; ukaz(d.error||'Import do Vyfakturuj se nezdařil.',true); }
+  }catch(err){ b.disabled=false; b.textContent='🧾 Vystavit ve Vyfakturuj'; ukaz('Import se nezdařil: '+err.message,true); }
+}
 async function importToVyfakturuj(){
   const menaSml=(state.formData&&state.formData.mena)||'CZK';
   if(menaSml!=='CZK' && !confirm(`Pozor: smlouva je v ${menaSml} — faktury ve Vyfakturuj se vystaví v ${menaSml}. Pokračovat?`)) return;
@@ -2067,6 +2119,7 @@ function renderHistory(items) {
       <div class="hist-actions" onclick="event.stopPropagation()">
         ${e.filename?`<button class="hist-btn hist-btn-load" onclick="otevritPdf('/download/${encodeURIComponent(e.filename)}')">📄 Smlouva</button>`:''}
         ${e.lustrace&&e.lustrace.pdf_name?`<button class="hist-btn hist-btn-load" title="Výpis z Centrální evidence exekucí${e.lustrace.datum?' ('+e.lustrace.datum+')':''}" onclick="otevritPdf('/download/${encodeURIComponent(e.lustrace.pdf_name)}')">📋 CEE</button>`:''}
+        <button class="hist-btn ${e.faktura?'hist-btn-done':'hist-btn-load'}" title="${e.faktura?('Vyfakturováno '+(e.faktura.kdy||'')+' – '+(e.faktura.nazev||'')).replace(/"/g,'&quot;'):'Vystavit faktury ve Vyfakturuj k této smlouvě'}" onclick="otevritFakturaci('${e.id}')">🧾 ${e.faktura?'Vyfakturováno':'Fakturace'}</button>
         <button class="hist-btn hist-btn-load" title="Upravit tuto smlouvu – stejné číslo, lustrace se neplatí znovu" onclick="loadFromHistory('${e.id}','edit')">✏️ Upravit</button>
         <button class="hist-btn hist-btn-load" title="Nová smlouva pro stejného zákazníka (nové číslo); lustrace do 30 dnů se převezme" onclick="loadFromHistory('${e.id}','nova')">⧉ Nová</button>
         ${e.ukoncena?`

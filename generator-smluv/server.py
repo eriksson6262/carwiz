@@ -1950,13 +1950,44 @@ class AppHandler(BaseHTTPRequestHandler):
 
     def vyfakturuj_import_route(self, data):
         try:
-            osobni_data = data.get("osobni_data", {})
-            smlouva_data = data.get("smlouva_data", {})
-            firma_data = data.get("firma_data") or None
+            entry = None
+            if data.get("id"):
+                # fakturace k hotové smlouvě z historie – údaje z uloženého záznamu, nic se negeneruje
+                entry = next((e for e in load_history() if e.get("id") == data.get("id")), None)
+                if not entry:
+                    raise RuntimeError("Smlouva v historii nenalezena.")
+                jm = (entry.get("jmeno") or "").split(" ")
+                osobni_data = {"jmeno": jm[0] if jm else "", "prijmeni": " ".join(jm[1:]),
+                               "adresa": entry.get("adresa", "")}
+                smlouva_data = {k: entry.get(k) for k in (
+                    "cena", "cena_dph", "cislo_smlouvy", "datum_konce", "datum_zacatku", "email", "flexi",
+                    "interval_ceny", "jistina", "mena", "pocet_intervalu", "telefon", "vozidlo")}
+                smlouva_data["mena"] = smlouva_data.get("mena") or "CZK"
+                firma_data = entry.get("firma") or None
+            else:
+                osobni_data = data.get("osobni_data", {})
+                smlouva_data = data.get("smlouva_data", {})
+                firma_data = data.get("firma_data") or None
+            typ = (data.get("typ_dokladu") or "zalohova")
             result = vyfakturuj_import(osobni_data, smlouva_data, firma_data,
                                         vcetne_najmu=bool(data.get("vcetne_najmu")),
-                                        typ_dokladu=(data.get("typ_dokladu") or "zalohova"))
-            return {"success": True, **result}
+                                        typ_dokladu=typ)
+            # zapsat do historie, že je smlouva vyfakturovaná
+            from datetime import datetime as _dtf
+            info = {"nazev": result.get("name"), "typ": typ, "vcetne_najmu": bool(data.get("vcetne_najmu")),
+                    "kdy": _dtf.now().strftime("%d.%m.%Y %H:%M"), "kdo": _kdo()}
+            if entry:
+                uprav_historii_id(entry["id"], faktura=info)
+            elif smlouva_data.get("cislo_smlouvy"):
+                with _DATA_LOCK:
+                    h = load_history()
+                    for e in h:
+                        if e.get("cislo_smlouvy") == smlouva_data.get("cislo_smlouvy"):
+                            e["faktura"] = info
+                            with open(HISTORY_FILE, "w", encoding="utf-8") as f:
+                                json.dump(h, f, ensure_ascii=False, indent=2)
+                            break
+            return {"success": True, "faktura": info, **result}
         except Exception as e:
             return {"success": False, "error": str(e)}
 
