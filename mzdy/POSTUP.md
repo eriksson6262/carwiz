@@ -55,7 +55,10 @@ Valentin, Jirka Pavel – hodiny píše Erik, 200 Kč/h. Uvádět v mailu Hance 
 ---
 
 # Report: poměr hodin a výpůjček (BTS)
-Odpracované hodiny SK týmu (výkazy, řádek SPOLU / hodiny od Erika) ÷ počet smluv z SK Renteonu.
-- Smlouvy po lidech i celkem: report Doplnkový predaj (`getAdditionalSalesExcel`, „Na konci“ = podle data vrácení) po měsících, sloupec `TotalIssuedContractsNumber`; dny pronájmu = `BookingDurationInDays`.
-- Ukazatele: hodiny / smlouvu a hodiny / den pronájmu za pobočku; po lidech jen orientačně (smlouva se připíše tomu, kdo ji v Renteonu vystavil – Martin Šimora vlastní login nemá).
-- Do Q2/2026 je v Renteonu vše pod „Jana Novotná“ – rozpad po lidech až od 07/2026.
+Odpracované hodiny SK týmu (výkazy, řádek SPOLU / hodiny od Erika) proti úkonům v SK Renteonu.
+- Zdroj úkonů: Podrobný prehľad rezervácií (`/api/Report/getDetailedBookingOverview`, xlsx, jen `BookingTypeCode = C`), parsovat ve stránce, ven jen počty.
+  - **výdej** = `UserNameIssue` podle měsíce `DateOut` (OfficeOutCode BTS)
+  - **příjem** = `UserCloseName` podle měsíce `DateIn` (OfficeInCode BTS)
+  - `UserOpenName` je ten, kdo rezervaci založil (brokeři/API) – nepoužívat.
+- Ukazatele: hodin / výdej, hodin / úkon (výdej + příjem), za pobočku i po lidech.
+- Rozpad po lidech až od 07/2026 (dřív vše pod „Jana Novotná“).
