@@ -51,3 +51,11 @@ Výsledné bonusy (jen jména a částky, CZ v Kč, SK v €) + případná dovo
 
 # Brigádníci CZ (hodinová mzda)
 Valentin, Jirka Pavel – hodiny píše Erik, 200 Kč/h. Uvádět v mailu Hance u RX Auto, s.r.o.
+
+---
+
+# Report: poměr hodin a výpůjček (BTS)
+Odpracované hodiny SK týmu (výkazy, řádek SPOLU / hodiny od Erika) ÷ počet smluv z SK Renteonu.
+- Smlouvy po lidech i celkem: report Doplnkový predaj (`getAdditionalSalesExcel`, „Na konci“ = podle data vrácení) po měsících, sloupec `TotalIssuedContractsNumber`; dny pronájmu = `BookingDurationInDays`.
+- Ukazatele: hodiny / smlouvu a hodiny / den pronájmu za pobočku; po lidech jen orientačně (smlouva se připíše tomu, kdo ji v Renteonu vystavil – Martin Šimora vlastní login nemá).
+- Do Q2/2026 je v Renteonu vše pod „Jana Novotná“ – rozpad po lidech až od 07/2026.
