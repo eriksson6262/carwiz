@@ -28,15 +28,15 @@ bonus = TotalServiceBonusAmount + noci × 600 + pickupy × 240
 
 # Mzdy – Carwiz SK (Bratislava, BTS)
 
-Bonus za **předchozí měsíc** pro BTS tým (Peter Remeš, Slavo, Miro Bednár).
+Bonus za **předchozí měsíc** pro BTS tým (Peter Remeš, Miro Bednár, Slavomír Tvrdý, Martin Šimora).
 
 | Složka | Zdroj | Sazba |
 |---|---|---|
 | Provize z doplňkového prodeje | SK Renteon `https://cwslovakia.s6.renteon.com/sk/#/report/sales/additionalSales` (Doplnkový predaj), předchozí měsíc, list „Doplnkový predaj“, sloupec **TotalServiceBonusAmount** (EUR) | dle Renteonu |
-| Odpracované hodiny | Píše Erik každý měsíc | 8 € / h |
+| Odpracované hodiny | Výkazy „Carwiz – výplata – <jméno>.xlsx“ (řádek SPOLU), případně píše Erik | **sazba z výkazu** (Peter, Miro 8 €/h; Slavomír Tvrdý, Martin Šimora 7 €/h) |
 
 ```
-bonus = TotalServiceBonusAmount + hodiny × 8 €
+bonus = TotalServiceBonusAmount + hodiny × sazba z výkazu
 ```
 
 - Kdo v reportu nemá řádek (nic neprodal), má provizi 0.
@@ -46,3 +46,8 @@ bonus = TotalServiceBonusAmount + hodiny × 8 €
 
 # Odeslání účetní
 Výsledné bonusy (jen jména a částky, CZ v Kč, SK v €) + případná dovolená (zeptat se Erika) poslat mailem z `erik@rxauto.cz` na **hanka@rav-technology.cz**, předmět „Mzdy za M/YYYY“.
+
+---
+
+# Brigádníci CZ (hodinová mzda)
+Valentin, Jirka Pavel – hodiny píše Erik, 200 Kč/h. Uvádět v mailu Hance u RX Auto, s.r.o.
