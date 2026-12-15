@@ -391,6 +391,18 @@ def _generate_smlouva_v2(osobni_data, smlouva_data, firma_data, output_path,
         ("ČÍSLO ŘP", osobni_data.get("cislo_rp", "")),
         ("VYDÁN / PLATNOST", _vydan_platnost(osobni_data.get("datum_vydani_rp"), osobni_data.get("platnost_rp"))),
     ]))
+    # Volitelně další oprávnění řidiči: seznam dictů {jmeno, cislo_op, cislo_rp}
+    dalsi_ridici = [r for r in (smlouva_data.get("dalsi_ridici") or []) if (r or {}).get("jmeno")]
+    if dalsi_ridici:
+        story.append(Paragraph("DALŠÍ OPRÁVNĚNÍ ŘIDIČI", styles["Label"]))
+        for r in dalsi_ridici:
+            det = []
+            if r.get("cislo_op"):
+                det.append(f"OP {r['cislo_op']}")
+            if r.get("cislo_rp"):
+                det.append(f"ŘP {r['cislo_rp']}")
+            story.append(Paragraph(f"<b>{r['jmeno']}</b>" + (" — " + ", ".join(det) if det else ""), styles["Body"]))
+        story.append(Spacer(1, 4))
     nahradni = bool(smlouva_data.get("nahradni_vozidlo"))
     if is_firma and not ridic_je_zastupce and not nahradni:
         story.append(field_row([
