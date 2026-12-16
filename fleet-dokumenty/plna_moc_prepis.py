@@ -47,7 +47,7 @@ def build(d, out):
         zm.append(f"narozen: {z['narozen']}")
     if z.get("ico"):
         zm.append(f"IČO: {z['ico']}")
-    zm.append(f"bytem {z['adresa']}")
+    zm.append(f"{'se sídlem' if z.get('ico') else 'bytem'} {z['adresa']}")
     body = [Paragraph("PLNÁ MOC", h), Spacer(1, 6 * mm),
             Paragraph("Zmocnitel:", s), *[Paragraph(x, n) for x in ZMOCNITEL],
             Spacer(1, 4 * mm), Paragraph("tímto zmocňuje", n),
@@ -75,7 +75,7 @@ def build(d, out):
             Paragraph("Plnou moc v plném rozsahu přijímám.", n),
             Spacer(1, 12 * mm),
             Paragraph("………………………………………………", n),
-            Paragraph(z["jmeno"], n),
+            Paragraph(z["jmeno"] + (", " + z["zastupce"] if z.get("zastupce") else ""), n),
             Spacer(1, 8 * mm),
             Paragraph("<font size=8>Dokument je odeslán z datové schránky zmocnitele; odeslání z datové "
                       "schránky právnické osoby má podle § 18 odst. 2 zákona č. 300/2008 Sb. stejné "
