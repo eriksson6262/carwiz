@@ -8,7 +8,8 @@ data.json (drží se v fleet-dokumenty/data/ – necommitovat, obsahuje osobní 
   "zmocnenec": {"jmeno": "Jan Novák", "narozen": "1. 1. 1980", "ico": "12345678",
                 "adresa": "Ulice 1, 110 00 Praha"},
   "vozidlo": {"popis": "BMW 218i Active Tourer", "spz": "1AB2345", "vin": "WBA..."},
-  "misto": "Praze", "datum": "15. 10. 2026"
+  "misto": "Praze", "datum": "15. 10. 2026",
+  "razitko": "fleet-dokumenty/data/razitko_rx.png"   # volitelné – razítko s podpisem nad podpisovou čarou
 }
 Dokument je určen k odeslání z datové schránky RX Auto (podpis nahrazen odesláním z DS, § 18 odst. 2 z. 300/2008 Sb.).
 """
@@ -22,7 +23,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.fonts import addMapping  # noqa: F401
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+from reportlab.platypus import Image, Paragraph, SimpleDocTemplate, Spacer
 
 pdfmetrics.registerFont(TTFont("DV", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"))
 pdfmetrics.registerFont(TTFont("DVB", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"))
@@ -68,7 +69,8 @@ def build(d, out):
             Paragraph("Zmocněnec je oprávněn udělit substituční plnou moc další osobě.", n),
             Spacer(1, 8 * mm),
             Paragraph(f"V {d['misto']} dne {d['datum']}", n),
-            Spacer(1, 14 * mm),
+            *([Spacer(1, 2 * mm), Image(d["razitko"], width=55 * mm, height=55 * mm * 230 / 722, hAlign="LEFT")]
+              if d.get("razitko") else [Spacer(1, 14 * mm)]),
             Paragraph("………………………………………………", n),
             Paragraph("RX Auto, s.r.o.<br/>Erik Rajohnson, jednatel", n),
             Spacer(1, 10 * mm),
