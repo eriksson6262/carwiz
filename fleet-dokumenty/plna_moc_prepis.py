@@ -77,11 +77,12 @@ def build(d, out):
             Paragraph("Plnou moc v plném rozsahu přijímám.", n),
             Spacer(1, 12 * mm),
             Paragraph("………………………………………………", n),
-            Paragraph(z["jmeno"] + (", " + z["zastupce"] if z.get("zastupce") else ""), n),
-            Spacer(1, 8 * mm),
-            Paragraph("<font size=8>Dokument je odeslán z datové schránky zmocnitele; odeslání z datové "
-                      "schránky právnické osoby má podle § 18 odst. 2 zákona č. 300/2008 Sb. stejné "
-                      "účinky jako úkon učiněný písemně a podepsaný.</font>", n)]
+            Paragraph(z["jmeno"] + (", " + z["zastupce"] if z.get("zastupce") else ""), n)]
+    if d.get("ds", True):  # "ds": false = plná moc předávaná e-mailem/papírově, bez doložky o DS
+        body += [Spacer(1, 8 * mm),
+                 Paragraph("<font size=8>Dokument je odeslán z datové schránky zmocnitele; odeslání z datové "
+                           "schránky právnické osoby má podle § 18 odst. 2 zákona č. 300/2008 Sb. stejné "
+                           "účinky jako úkon učiněný písemně a podepsaný.</font>", n)]
     SimpleDocTemplate(out, pagesize=A4, leftMargin=22 * mm, rightMargin=22 * mm,
                       topMargin=16 * mm, bottomMargin=14 * mm,
                       title="Plná moc – přepis vozidla", author="RX Auto, s.r.o.").build(body)
