@@ -68,6 +68,7 @@ pocet_PU; vybrano_zdroj + vybrano_bez_dph; rozdil = vybráno − HAVEX; vysledek
 - Doklady HAVEX za spoluúčast PU během nájmu (vůz dál v nájmu) = typ „spoluúčast PU během nájmu“ – přefakturovat aktuálnímu nájemci.
 - **Pojištění:** stav z posledního `DETAIL_PREDPIS_6667100466` (Kooperativa, Z = platná, S = storno, sloupec Pojistné období DO = konec) a „Sestava report vyúčtování“ Generali RS 4785635732 (podsmlouva v seznamu = platná). Vrácený vůz se stavem Z / v Generali = **ukončit** (Gieselová / Herrmann) a hlídat potvrzení. Kooperativa stornuje k datu zpracování, ne k datu vrácení (např. vráceno 23.11., storno 10.12.) – žádost posílat hned s protokolem.
 - Xlsx verze pro Erika: Drive `RX Auto Claude/vystupy/Prehled vraceni HAVEX <datum>.xlsx`.
+- Konektor Drive neumí přepsat obsah souboru – nová verze = nový soubor + starý do koše, takže **file id se mění**. Soubor vždy hledat podle názvu (`title contains 'prehled_vraceni'`, netrashed), ne podle id z promptu (21. 12. 2026: id 1bPDx… v koši, aktuální 1U7Mdz…).
 
 ## Spuštění
 ```
