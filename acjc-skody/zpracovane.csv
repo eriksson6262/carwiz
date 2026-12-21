@@ -70,3 +70,6 @@ cislo;rz;druh;odberatel;duzp;pu;bez_dph;platime;vysledek_30_11_2026
 3900260458;9H03364;pokuty;Carnetto RX;2026-12-15;;2405.9;2447.81;pokuta 90 € + admin. poplatek (99,87 €) – neřešit zde, řeší pokuty/
 3900260459;8H85899;spoluúčast PU;Carnetto RX;2026-12-16;10340262;5000.0;5000.0;"spoluúčast PU 10340262 ze 14. 8. 2026 (oprava 14 238 bez DPH, Generali plnění 9 238 → opravna 2211265493); vůz byl v SK – SK Renteon nepřihlášen, ověřit nájemce a vyúčtovanou škodu"
 3900260460;9H03375;pokuty;Carnetto RX;2026-12-16;;2649.08;2691.21;pokuta 100 € + admin. poplatek (109,89 €) – neřešit zde, řeší pokuty/
+3900260462;8H85644;PU-spoluúčast;Carnetto RX;2026-12-21;10340361;5000.0;5000;"spoluúčast PU 10340361 ze 24. 9. 2026 (oprava 14 494,23 bez DPH, Generali plnění 9 495); Renteon nepřihlášen – ověřit smlouvu kolem 24. 9. a vyúčtovanou škodu"
+3900260462;8H85959;PU-spoluúčast;Carnetto RX;2026-12-21;10340570;1000.0;1000;"spoluúčast PU 10340570 z 6. 7. 2026 (oprava 16 638 s DPH, fa 2211265741, Generali plnění 15 638); Renteon nepřihlášen – ověřit smlouvu kolem 6. 7. a vyúčtovanou škodu"
+3900260463;1ARK464;pokuty;Carnetto RX;2026-12-21;;2649.92;2691.82;pokuta 100 € + admin. poplatek (109,87 €) – neřešit zde, řeší pokuty/
