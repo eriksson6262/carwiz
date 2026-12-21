@@ -179,8 +179,16 @@ T = {
 "Interiér - Jiné - Komplet - Znečištěné, tepování vozidla": "Interior – Other – Complete – Soiled, vehicle shampooing",
 "Interiér - Jiné - Lékárnička - Chybí, dodat": "Interior – Other – First-aid kit – Missing, to be supplied",
 "Interiér - Sedadla - POTAH Z-SEDADLA - Znečištěné, tepování sedáku": "Interior – Seats – Rear seat cover – Soiled, seat shampooing",
+"Exteriér - Karoserie - Kapota - Deformace PDR 2X DŮLEK dle faktury": "Exterior – Body – Bonnet – Dent, PDR (2 dents, as per invoice)",
+"Exteriér - Karoserie - LP Dveře - Deformace": "Exterior – Body – Left front door – Dent",
+"Exteriér - Karoserie - LZ Blatník - Deformace PDR": "Exterior – Body – Left rear wing – Dent, PDR",
+"Exteriér - Karoserie - P Práh - Deformace PDR": "Exterior – Body – Right sill – Dent, PDR",
+"Exteriér - Karoserie - P Práh - Deformace": "Exterior – Body – Right sill – Dent",
+"Exteriér - Karoserie - PZ Blatník - Deformace PDR": "Exterior – Body – Right rear wing – Dent, PDR",
+"Exteriér - Motor - - Chybí": "Exterior – Engine – Missing part",
 }
 VUZ = {
+"ŠKODA KAMIQ": "Škoda Kamiq",
 "Kamiq Monte Carlo 1,5 TSI 110 kW 7-stup.aut.": "Škoda Kamiq Monte Carlo 1.5 TSI 110 kW 7-speed auto",
 "Kamiq Monte Carlo 1,5 TSI 110 kW 7-stup.aut": "Škoda Kamiq Monte Carlo 1.5 TSI 110 kW 7-speed auto",
 "Škoda Kamiq Monte Carlo NW47PD 1.5 TSI 110 kW 7-st": "Škoda Kamiq Monte Carlo 1.5 TSI 110 kW 7-speed auto",
