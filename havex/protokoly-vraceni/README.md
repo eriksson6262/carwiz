@@ -58,6 +58,17 @@ Zpracování protokolů o vrácení vozidel, které posílá HAVEX Mobility (pet
    - Vozy Carnetto Kamiq (EURO FLEET SERVIS / ŠkoFIN) mají kromě Generali RS 6287974108 i pojistku Kooperativy v IS 6667100466 (např. 8H85895, 8H85910, 8H85919) – při vrácení přes ACJC ukončit obě.
    - Výnosy RX vozu bez reportu: `api/carActivity/getSimpleList?CarId=` → unikátní `BookingId` → `api/booking/<id>`: `Total − TotalVat` (bez DPH), `TotalRent`; € × 24,3. Splátka HAVEX z platebního kalendáře „PK <smlouva>.pdf“ (e-maily „Přehled zápůjček … odebrané napřímo“).
 
+## Přehled vrácených vozů – Drive `RX Auto Claude/vystupy/prehled_vraceni.csv` + xlsx (Erik 21. 12. 2026, VÉST PRŮBĚŽNĚ; CSV je v .gitignore, necommitovat)
+Jeden řádek na RZ, každý nový protokol / doklad HAVEX / faktura se sem zapíše. Sloupce: rz; vlastnik (Fabian/RX); typ (vrácení / spoluúčast PU během nájmu);
+havex_doklad; havex_bez_dph (co platíme HAVEX, dle dokladu „RZ Doklad č. 5/2026/xxxx“ od Beyra na faktury@; dokud doklad nepřijde, částka z protokolu);
+pocet_PU; vybrano_zdroj + vybrano_bez_dph; rozdil = vybráno − HAVEX; vysledek (OK / 0 – bez marže / ZTRÁTA / ČEKÁ); pojistovna; PS; stav_pojisteni; poznamka.
+- **Fabian:** vybráno = naše faktura „Vyúčtování po vrácení“ (přenesená DPH = bez DPH). **Fabian musí vždy platit víc než my HAVEX** (škody × 1,21, PU 10 000 Kč vs. HAVEX 5 000) – rozdíl ≤ 0 = chyba, hlásit Erikovi. Pozor na PU: když HAVEX doklad má víc PU než naše faktura, doúčtovat.
+- **RX krátkodobě:** vybráno = Renteon za celou dobu vozu (všechny smlouvy přes `api/carActivity/getSimpleList` → `api/booking/<id>`): `TotalInsurance` + služby 16/5 (s DPH /1,21), EUR × 24,3.
+- **RX B2B / Dlouhodobka / vůz mimo Renteon:** vybráno = přefakturace ve Vyfakturuj (položky „vrácení vozidla“, „spoluúčast“, „poškození“, „nadlimitní“), s DPH /1,21. Nenalezeno = ZTRÁTA → navrhnout přefakturaci (OSEK 10 000/PU, ostatní 1:1 + DPH).
+- Doklady HAVEX za spoluúčast PU během nájmu (vůz dál v nájmu) = typ „spoluúčast PU během nájmu“ – přefakturovat aktuálnímu nájemci.
+- **Pojištění:** stav z posledního `DETAIL_PREDPIS_6667100466` (Kooperativa, Z = platná, S = storno, sloupec Pojistné období DO = konec) a „Sestava report vyúčtování“ Generali RS 4785635732 (podsmlouva v seznamu = platná). Vrácený vůz se stavem Z / v Generali = **ukončit** (Gieselová / Herrmann) a hlídat potvrzení. Kooperativa stornuje k datu zpracování, ne k datu vrácení (např. vráceno 23.11., storno 10.12.) – žádost posílat hned s protokolem.
+- Xlsx verze pro Erika: Drive `RX Auto Claude/vystupy/Prehled vraceni HAVEX <datum>.xlsx`.
+
 ## Spuštění
 ```
 python3 parse.py data/data.json data/*"Protokol o vraceni vozidla.pdf"
