@@ -33,3 +33,15 @@ Zdroj limitů: DEKRA „Katalog norem opotřebení“ (PDF od Erika, 12/2026). K
 5. Zkontroluj, jestli už RX Auto protokol nepodepsalo – podpis bez výhrady pozici oslabuje. Kontrolovat PŘED podpisem.
 
 Pozn.: měřidlo na fotkách CarBack má pro škrábance hodnoty 50 a 100 mm, katalog uvádí 25 a 85 mm → existuje novější, mírnější verze; ptát se, která platí.
+
+## Hromadná kontrola (`hromadna-kontrola/`)
+Použito 23. 12. 2026 na 73 vozidel. Výstup: artefakt „Kontrola vratek HAVEX“ + xlsx na Drive `vystupy/Kontrola vratek HAVEX 2026-12-23.xlsx`.
+1. PDF z mailů ulož jako `pdf/<RZ>_P.pdf` (protokol o vrácení) a `pdf/<RZ>_K.pdf` (ProtokolKontroly). ID příloh ber jen z výpisu `thread`, nikdy je neodhaduj.
+2. `photos.py` vytáhne fotky škod. Fotka patří k popisku POD ní; text má nezlomitelné mezery.
+3. Verdikty zapiš do `verdikty.py` (není v repu, záloha na Drive `vystupy/`): N neúčtovat, S sporné, O oprávněné, X neposouzeno; opora M měřidlo, F odhad, P pravidlo, C chybí fotka.
+4. `build.py` spojí verdikty s cenami a ohlásí každý nesoulad součtu s dokladem. `match.py` přiřadí fotky k položkám.
+5. `export_web.py` + `sablona.html` = stránka (čísla v textu šablony jsou napevno, při novém období přepsat), `export_xlsx.py` = tabulka.
+
+Další pravidla katalogu: v motorovém prostoru není přípustné žádné poškození dílu; odřené hrany dílů bez koroze a deformace jsou v pořádku.
+Lhůta na námitky: 5 pracovních dnů od zaslání protokolu, před podpisem.
+Do výstupu, který může jít HAVEXu, nepatří nic o přefakturaci zákazníkům RX Auto.

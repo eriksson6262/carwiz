@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kontrola vratek HAVEX</title>
+<meta name="claude:search" content="Kontrola škod účtovaných při vrácení vozidel HAVEX proti katalogu opotřebení DEKRA. Přehled 73 vozidel s verdiktem u každé položky, fotkami z protokolů, filtrem a hledáním podle značky. Audit, posouzení škod, reklamace vratek.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef3f5);--mut:light-dark(#50606a,#a5b5bd);--pan:light-dark(#e3ecf0,#1b2a32);--line:light-dark(#c3d0d6,#33454f);--N:light-dark(#d3120a,#ff6a5f);--S:light-dark(#2e6f8e,#6fb4d4);--O:light-dark(#8d9aa1,#71828b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1200px;margin:auto;padding:0 20px}
+h1,h2{font-family:'Source Serif 4',Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:30px;margin-bottom:8px}h3{font-size:17px;margin:0 0 4px}p{margin:0 0 12px;max-width:70ch}
+section{padding:40px 0;border-top:1px solid var(--line)}.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ph{display:block;width:100%;aspect-ratio:4/3;border:0;padding:0;background-repeat:no-repeat;background-color:var(--pan);cursor:zoom-in;border-radius:3px}
+:focus-visible{outline:3px solid var(--S);outline-offset:2px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 8px;border-radius:3px;color:var(--bg);white-space:nowrap}.tN{background:var(--N)}.tS{background:var(--S)}.tO,.tX{background:none;color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:0 0 36px}.red{width:56px;height:18px;background:#d3120a;margin-bottom:22px}
+.lead{font-size:18px;margin:14px 0 26px}
+.bar{display:flex;height:74px;margin-bottom:12px}.bar i{display:block}.bar .k{background:var(--pan)}
+.key{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.key b{display:block;font:600 28px/1.15 'Source Serif 4',serif}.key span{font-size:14px;color:var(--mut)}
+@media(max-width:700px){.key{grid-template-columns:1fr 1fr}}
+</style>
+<header><div class="w"><div class="red"></div>
+<h1>Z účtů HAVEXu za vratky je 88 tisíc nad rámec katalogu a dalších 268 tisíc sporných</h1>
+<p class="lead">Každou účtovanou škodu u 73 vozidel jsme porovnali s fotkami z protokolu kontroly a s limity katalogu DEKRA. Protokoly jsou z období 24. 9. až 22. 12. 2026, částky bez DPH.</p>
+<div class="bar" role="img" aria-label="Rozdělení účtované částky: neúčtovat 88 167 Kč, sporné 268 471 Kč, oprávněné 347 447 Kč, nadlimitní kilometry a neposouzené 77 410 Kč"><i style="width:11.3%;background:var(--N)"></i><i style="width:34.3%;background:var(--S)"></i><i style="width:44.5%;background:var(--O)"></i><i class="k" style="width:9.9%"></i></div>
+<div class="key">
+<div><b class="num" style="color:var(--N)">88 167 Kč</b>neúčtovat<br><span>86 položek, podle katalogu běžné opotřebení nebo chyba v účtu</span></div>
+<div><b class="num" style="color:var(--S)">268 471 Kč</b>sporné<br><span>129 položek, z fotky nejde potvrdit překročení limitu</span></div>
+<div><b class="num">347 447 Kč</b>oprávněné<br><span>škoda je vidět a limit překračuje</span></div>
+<div><b class="num">77 410 Kč</b>mimo posouzení<br><span>nadlimitní km 74 417 Kč a jedno auto bez fotek 2 993 Kč</span></div>
+</div></div></header>
+
+<style>.urg{background:var(--pan);border:0}.u3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:20px}.u3 ul{margin:8px 0 0;padding-left:18px;font-size:15px}.u3 .d{font:600 24px/1.2 'Source Serif 4',serif;color:var(--N);display:block}@media(max-width:800px){.u3{grid-template-columns:1fr}}</style>
+<section class="urg"><div class="w"><h2>Tři protokoly ještě nejsou podepsané</h2>
+<p>Námitky se podávají do pěti pracovních dnů od zaslání, před podpisem. Termíny jsou spočítané s vánočními svátky. Všechny ostatní protokoly jsou podepsané bez výhrad, takže tam jde už jen o jednání.</p>
+<div class="u3">
+<div><span class="d">do 28. 12. 2026</span><h3>9H06693, Škoda Kamiq</h3><ul><li>LP dveře, deformace 5 000 Kč: na fotkách není vidět</li><li>nárazník, práh a polepy účtují oprávněně</li></ul></div>
+<div><span class="d">do 31. 12. 2026</span><h3>9H01179, Škoda Karoq</h3><ul><li>čelní sklo 5 000 Kč: protokol kontroly píše „Oprava“, nacenili výměnu za 18 865 Kč</li><li>na protokolu je Karoq, na fotkách Octavia</li></ul></div>
+<div><span class="d">do 31. 12. 2026</span><h3>9H06712, Škoda Karoq</h3><ul><li>LP disk 3 500 Kč: krátké škrábance bez měřidla</li><li>interiér 1 240 Kč: na fotkách prach a drobky</li><li>PP dveře a zadní nárazník po 790 Kč: délka nezměřena</li></ul></div>
+</div></div></section>
+
+<style>#top{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:26px 20px;margin-top:20px}#top p{font-size:15px;margin:4px 0 0}#top h3{margin-top:10px;display:flex;justify-content:space-between;gap:8px}</style>
+<section><div class="w"><h2>Jedenáct položek dělá 53 700 Kč z 88 167 Kč</h2>
+<p>Nejsilnější případy. U čtyř z nich je na fotce přímo měřidlo a ukazuje hodnotu v limitu, u ostatních jde o odhad velikosti z fotky. Klepnutím fotku zvětšíte.</p><div id="top"></div></div></section>
+
+<style>.pat{display:grid;grid-template-columns:1fr 1fr;gap:26px 48px;margin-top:18px}.pat p{font-size:15.5px;margin:0}@media(max-width:760px){.pat{grid-template-columns:1fr}}</style>
+<section><div class="w"><h2>Co se v účtech opakuje</h2><div class="pat">
+<div><h3>Chybí měřidlo</h3><p>Katalog předepisuje u škrábanců, důlků a odštípnutí měření. HAVEX měřidlo přikládá jen někdy. Bez něj je většina sporných položek, třeba 16 důlků za 83 000 Kč a 7 disků za 24 500 Kč.</p></div>
+<div><h3>Tepování místo vysátí</h3><p>U 28 aut účtují čištění interiéru za 49 410 Kč, i když fotky ukazují hlavně prach, drobky a slabé stopy. Účtovat lze jen to, co nejde odstranit nasucho. U dalších 12 položek za 6 000 Kč sám HAVEX píše „pouze vysátí“ nebo jde o vysátí koberce.</p></div>
+<div><h3>Fotka škodu neukazuje</h3><p>17 položek za 59 529 Kč nemá průkaznou fotku. U 9H06525 není v protokolu kontroly žádná fotka škody, přesto účtují 5 890 Kč. U 9H01008 není na fotkách vidět poškrábané čelní sklo za 5 000 Kč.</p></div>
+<div><h3>Stejný kryt motoru u 12 aut</h3><p>Zakrytí odlučovače oleje za 434 Kč se opakuje u motorů 1.5 TSI. Katalog ho uznává jako škodu, proto je mezi oprávněnými. Dvanáct stejných případů ale ukazuje spíš na sériovou vadu a stojí za dotaz na záruku.</p></div>
+<div><h3>Spoluúčast vyšší než oprava</h3><p>U 8H84668 stojí oprava podle protokolu 4 843 Kč, účtovali plných 5 000 Kč. U 9H06011 je blatník za 5 491 Kč označený jako pojistná událost, ale účtovaný celý.</p></div>
+<div><h3>Stejná práce dvakrát</h3><p>U 8H84700 je leštění pravých zadních dveří v protokolu dvakrát, jednou jako „případné“, navíc tedy 790 Kč.</p></div>
+</div></div></section>
+
+<style>
+.f{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.f input,.f select{font:16px Inter,sans-serif;height:44px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px}.f input{flex:1 1 220px}
+details.c{border-top:1px solid var(--line)}details.c>summary{display:grid;grid-template-columns:110px 1fr 120px 120px 120px;gap:12px;padding:13px 0;cursor:pointer;align-items:baseline;list-style:none}summary::-webkit-details-marker{display:none}.c>summary b{font-weight:600}.c>summary span{font-size:14px;color:var(--mut)}.r{text-align:right}
+.hd{display:grid;grid-template-columns:110px 1fr 120px 120px 120px;gap:12px;font-size:14px;color:var(--mut);padding-bottom:8px}
+.c[open]>summary b:first-child{color:var(--N)}
+.it{display:grid;grid-template-columns:300px 1fr 90px;gap:18px;padding:14px 0;border-top:1px dashed var(--line)}.it:first-of-type{border:0}.it .g{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}.it p{font-size:15px;margin:4px 0 0;color:var(--mut)}.it h3{font-size:16px}
+.in{padding:0 0 20px}
+@media(max-width:760px){.hd{display:none}details.c>summary{grid-template-columns:1fr 1fr 1fr}.c>summary .m{grid-column:2/4}.r{text-align:left}.r::before{content:attr(data-l);display:block;font-size:13px;color:var(--mut)}.it{grid-template-columns:1fr}.it .r::before{content:none}}
+</style>
+<section><div class="w"><h2>Všechna vozidla</h2>
+<p>Rozklikněte vozidlo, uvidíte každou položku s verdiktem, důvodem a fotkou.</p>
+<div class="f"><input id="q" type="search" placeholder="Hledat RZ, model nebo díl" aria-label="Hledat"><select id="v" aria-label="Zobrazit položky"><option value="NS">Neúčtovat a sporné</option><option value="N">Jen neúčtovat</option><option value="S">Jen sporné</option><option value="NSOX">Všechny položky</option></select><select id="s" aria-label="Řadit"><option value="N">Řadit: neúčtovat</option><option value="S">Řadit: sporné</option><option value="ucet">Řadit: účtováno</option><option value="rz">Řadit: RZ</option></select></div>
+<p id="cnt" class="num" style="color:var(--mut);font-size:14px"></p>
+<div class="hd"><span>RZ</span><span>Vozidlo a doklad</span><span class="r">Účtováno</span><span class="r">Neúčtovat</span><span class="r">Sporné</span></div><div id="list">Načítám…</div></div></section>
+
+<style>dl{display:grid;grid-template-columns:210px 1fr;gap:8px 24px;margin:14px 0 0;font-size:15.5px}dt{font-weight:600}dd{margin:0;max-width:70ch}@media(max-width:700px){dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:10px}}</style>
+<section><div class="w"><h2>Použité limity a jistota</h2><dl>
+<dt>Škrábanec na lak</dt><dd>do 25 mm na základový lak, do 85 mm v krycím laku, pokud jde vyleštit</dd>
+<dt>Odštípnutý lak</dt><dd>do 5 mm; odřené hrany dílů bez koroze a deformace se uznávají</dd>
+<dt>Důlek</dt><dd>do 25 mm bez poškození laku, nejvýš dva na díl</dd>
+<dt>Nelakovaný plast</dt><dd>škrábanec do 85 mm, vryp do 25 mm jen dole na nárazníku a na ochranných lištách</dd>
+<dt>Hliníkový disk</dt><dd>škrábanec do 25 mm, bez stop po obrubníku</dd>
+<dt>Interiér</dt><dd>uznává se jen znečištění odstranitelné nasucho</dd>
+<dt>Jak jisté je „neúčtovat“</dt><dd>38 317 Kč se opírá o měřidlo na fotce, pravidlo katalogu nebo údaj v protokolu. Zbylých 49 850 Kč je odhad velikosti z fotky podle znaku, kliky nebo štítku; HAVEX ho může přeměřením vyvrátit.</dd>
+</dl></div></section>
+<section><div class="w"><h2>Co kontrola nepokrývá</h2><dl>
+<dt>8H85236</dt><dd>protokol s fotkami je příliš velký ke stažení, 2 993 Kč neposouzeno</dd>
+<dt>9H05926</dt><dd>e-mail s fotkami nejde otevřít, doklad 9 991 Kč. Víko kufru z něj navíc zamítla pojišťovna a řeší se zvlášť.</dd>
+<dt>Drobné doklady</dt><dd>8H84666 (970 Kč), 8H84696 (1 240 Kč), 8H84613 (890 Kč), 9H00924 (316 Kč)</dd>
+<dt>Bez posouzení</dt><dd>8H84623, 8H84621, 8H84719</dd>
+<dt>Srpen až polovina září</dt><dd>8H85117, 8H85103, 8H85002, 8H02973, 8H85062, 8H85060, 8H85091, 8H85045, 8H85008, 9AF6992, 8H85011</dd>
+<dt>Bez nalezeného dokladu</dt><dd>8H84178 a 9H06015, částky jsou z protokolu</dd>
+</dl></div></section>
+<style>dialog{border:0;padding:0;background:none;max-width:none;max-height:none;width:min(96vw,1000px)}dialog::backdrop{background:rgba(0,0,0,.8)}dialog .ph{cursor:zoom-out}</style>
+<dialog id="z" aria-label="Zvětšená fotka"><button class="ph" id="zb" aria-label="Zavřít"></button></dialog>
+<script>{
+const $=i=>document.getElementById(i),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},
+kc=n=>Math.round(n).toLocaleString('cs-CZ')+' Kč',L={N:'Neúčtovat',S:'Sporné',O:'Oprávněné',X:'Neposouzeno'},B={M:'měřidlo na fotce',F:'odhad z fotky',P:'pravidlo katalogu nebo údaj v protokolu',C:'chybí průkazná fotka'};
+let D=[];
+const bg=(b,c,i)=>{const r=Math.ceil(c.t/2);b.style.backgroundImage=`url(img/${c.rz}.jpg)`;b.style.backgroundSize=`200% ${r*100}%`;b.style.backgroundPosition=`${i%2*100}% ${r>1?(i>>1)/(r-1)*100:0}%`};
+const ph=(c,i,t)=>{const b=E('button','ph');b.setAttribute('aria-label','Zvětšit fotku: '+c.rz+' '+t);bg(b,c,i);b.onclick=()=>{bg($('zb'),c,i);$('z').showModal()};return b};
+$('zb').onclick=()=>$('z').close();
+function item(c,x){const d=E('div','it'),g=E('div','g');x.f.forEach(i=>g.append(ph(c,i,x.p)));const m=E('div'),h=E('h3',0,x.p);m.append(h,E('span','tag t'+x.v,L[x.v]));if(x.pu)m.append(' ',E('span','tag tO','spoluúčast'));m.append(E('p',0,x.d+(x.v=='N'||x.v=='S'?' ('+B[x.b]+')':'')));d.append(g,m,E('b','num r',kc(x.kc)));return d}
+function draw(){const q=$('q').value.trim().toLowerCase(),v=$('v').value,s=$('s').value;let n=0,sum=0;const out=[];
+[...D].sort((a,b)=>s=='rz'?a.rz.localeCompare(b.rz):b[s]-a[s]).forEach(c=>{const car=(c.rz+' '+c.vuz+' '+c.dok).toLowerCase().includes(q),I=c.it.filter(x=>v.includes(x.v)&&(car||x.p.toLowerCase().includes(q)));if(!I.length&&!(v=='NSOX'&&car))return;n+=I.length;sum+=I.reduce((a,x)=>a+x.kc,0);
+const d=E('details','c'),u=E('summary');u.append(E('b',0,c.rz));const m=E('span','m',c.vuz+', protokol '+c.prot+(c.dok?', doklad '+c.dok:'')+(c.st=='nepodepsáno'?', nepodepsáno':''));u.append(m);[['Účtováno',c.ucet],['Neúčtovat',c.N],['Sporné',c.S]].forEach(([l,k])=>{const e=E('b','num r',k?kc(k):'–');e.dataset.l=l;u.append(e)});d.append(u);
+d.addEventListener('toggle',()=>{if(d.open&&!d.lastChild.classList.contains('in')){const w=E('div','in');I.forEach(x=>w.append(item(c,x)));if(c.km)w.append(E('p',0,'Nadlimitní kilometry '+kc(c.km)+' nejsou předmětem posouzení.'));d.append(w)}});out.push(d)});
+$('list').replaceChildren(...out);$('cnt').textContent='Vozidel: '+out.length+', položek: '+n+', celkem '+kc(sum)}
+fetch('data.json').then(r=>r.json()).then(j=>{D=j;const T=[];D.forEach(c=>c.it.forEach(x=>{if(x.v=='N'&&x.kc>=4200)T.push([c,x])}));T.sort((a,b)=>(b[1].b=='M')-(a[1].b=='M')||b[1].kc-a[1].kc);
+$('top').append(...T.map(([c,x])=>{const a=E('article');a.append(ph(c,x.f[x.f.length-1],x.p));const h=E('h3');h.append(E('span',0,c.rz),E('span','num',kc(x.kc)));a.append(h,E('p',0,x.p.split(',')[0]+'. '+x.d+'.'));return a}));draw()}).catch(()=>{$('list').textContent='Data se nepodařilo načíst. Obnovte stránku.'});
+['q','v','s'].forEach(i=>$(i).addEventListener('input',draw));
+}</script></body></html>
