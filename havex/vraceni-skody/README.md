@@ -1,0 +1,35 @@
+# Kontrola škod účtovaných HAVEXem při vrácení vozu (dle metodiky DEKRA)
+
+Zdroj limitů: DEKRA „Katalog norem opotřebení“ (PDF od Erika, 12/2026). Katalog řeší jen akceptovatelnost, ne ceny.
+
+## Limity – co je AKCEPTOVATELNÉ (nemá se účtovat)
+| Díl | Limit |
+|---|---|
+| Lak – škrábanec na základovou vrstvu | do 25 mm, ne na základní materiál, max 5 / díl |
+| Lak – škrábanec v krycím laku | do 85 mm, zcela odstranitelný leštěním |
+| Lak – odletující kamení | dent do 5 mm, max 5 na kruh Ø 25 mm |
+| Lak – hrany dílů | poškození na základovou vrstvu bez koroze a bez deformace hrany |
+| Panely – deformace | do Ø 25 mm, BEZ poškození laku, max 2 / díl |
+| Nelakovaný plast (nárazník, zrcátko, lišty) | škrábanec do 85 mm bez ztenčení/deformace; vryp do 25 mm jen na spodku nárazníku a ochranných lištách; bez prasklin |
+| Čelní sklo | žádný štěp; abraze max 10 dentů na Ø 25 mm |
+| Světlomety | škrábance bez vlivu na funkci a vzhled, bez prasklin |
+| Pneu | letní min. 1,6 mm, zimní min. 4,0 mm; bok bez poškození a boulí |
+| Al i ocelové disky | škrábanec do 25 mm, žádná stopa po obrubníku ani deformace |
+| Kryty kol | škrábance v jakémkoli rozsahu; ne praskliny, deformace, chybějící |
+| Sedadla | bez fleků, prasklin, propálení; povrchové stopy na předních vnějších opěradlech OK |
+| Interiér – znečištění | jen to, co jde odstranit nasucho (vysátí, prach); tepování a psí chlupy ne |
+| Zavazadlový prostor | jen povrchové škrábance na zadním čele |
+| Karoserie | vůz musí být vrácen umytý |
+| Servis | přejetí intervalu max 2 000 km |
+
+## Postup
+1. Najdi v mailu od Beyra 3 dokumenty: Protokol o vrácení (ceny), ProtokolKontroly_<VIN> (CarBack, fotky s měřidlem), Doklad 5/RRRR/xxxx (faktura).
+2. Fotky poškození: `pdfimages -j`, zvětšit a měřit podle STUPNICE na měřidle (25 / 50 / 100 mm), ne podle otvoru – ten je větší než 25 mm.
+3. Každou položku porovnej s limity. Varovné signály ve prospěch RX Auto:
+   - způsob opravy jen „Vyrovnání“ (bez retuše) = lak není poškozený → do 25 mm akceptovatelné,
+   - způsob opravy „rozleštění“ = jde vyleštit → do 85 mm akceptovatelné,
+   - na fotce není měřidlo = rozměr není doložený.
+4. Porovnej fakturu s protokolem a s tím, co Beyr slíbil v mailu (ceny „až po vyčíslení servisu“ → chtít kalkulaci/fakturu servisu).
+5. Zkontroluj, jestli už RX Auto protokol nepodepsalo – podpis bez výhrady pozici oslabuje. Kontrolovat PŘED podpisem.
+
+Pozn.: měřidlo na fotkách CarBack má pro škrábance hodnoty 50 a 100 mm, katalog uvádí 25 a 85 mm → existuje novější, mírnější verze; ptát se, která platí.
