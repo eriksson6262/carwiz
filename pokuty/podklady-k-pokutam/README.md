@@ -22,11 +22,13 @@ Osobní údaje (doklady, smlouvy) patří jen na Drive, nikdy do repa.
      (pořadí `SortOrder`; stahovat všechny řidiče na smlouvě)
    - adresa a doklady: `api/addressBook/{id}` → `AddressBookAddresses`, `PersonIdentifications[]`
      (`PersonIdentificationTypeId`: 1 = OP, 2 = pas, 3 = řidičský průkaz; sken v `DocumentFrontImage.URL`, může chybět)
-   - podepsaná smlouva: `api/document/getPdf` (`documentType:'booking'`, `languageId:2`, `franchiseId:3`,
-     `printSignatures:true`, `responseType:'arraybuffer'`) pro **BookingId verze z převzetí** =
-     `api/financeDocument/{Id}.BookingId` nejstaršího dokladu typu BL na klienta.
-     Když se během převzetí měnil nájemce, má rezervace víc verzí a podpis zákazníka je jen na té první –
-     stáhnout všechny verze a zkontrolovat.
+   - podepsaná smlouva = **vždy poslední podepsaná verze** (Erik 29. 12. 2026; starší verze jsou irelevantní, nepřikládat):
+     `/api/booking/getSimpleSearchList?Number=<číslo smlouvy>&sortDirection=DESC&sortProperty=Id` → první verze
+     s `IsSigned=true` (nejvyšší `Version`) → její `Id` do `api/document/getPdf` (`documentType:'booking'`, `languageId:2`,
+     `franchiseId:3`, `printSignatures:true`, `responseType:'arraybuffer'`).
+     Nebrat BookingId z finančního dokladu: když se při převzetí mění nájemce/řidič, vznikne víc verzí
+     a doklad ukazuje na starší (chyba z 29. 12. u smlouvy s 5 verzemi – podepsané v2 a v4, správně v4).
+     Uzavřená verze (po vrácení) má `IsSigned=false`.
    - kontrola podpisu: `pdfimages -list` (podpisy = obrázky 800×200 se smask, 1 = jen pracovník, 2+ = i zákazník)
      a vizuálně `pdftoppm` strana 2.
 4. **Přenos do cloudu:** stahování z panelu prohlížeče vyvolá dialog „Uložit" → nepoužívat.
@@ -37,7 +39,10 @@ Osobní údaje (doklady, smlouvy) patří jen na Drive, nikdy do repa.
 5. **Souhrn** `udaje_ridice_a_pokuty_<smlouva>.txt` do každé složky (pokuta, pronájem, řidiči, adresy, čísla dokladů,
    co v Renteonu chybí).
 6. **Upload** konektorem Google Drive (`create_file`, `sha256:<hash>:<cesta>`, `disableConversionToGoogleType:true`).
-7. **SK Renteon** (`cwslovakia.s6.renteon.com`) kontrolovat stejně; když je odhlášený, nahlásit Erikovi.
+7. **Kontrola před předáním (QA):** ve smlouvě sedí číslo, SPZ, řidiči a `Date created` = vytvoření poslední podepsané verze;
+   datum přestupku leží v období pronájmu; originál pokuty (OCR `tesseract`) obsahuje SPZ, č. j., datum a částku z Renteonu;
+   skeny dokladů odpovídají jménu a typu (pas/OP/ŘP); na Drive je v každé složce právě jedna smlouva.
+8. **SK Renteon** (`cwslovakia.s6.renteon.com`) kontrolovat stejně; když je odhlášený, nahlásit Erikovi.
 
 ## Názvy souborů
 `pokuta_<původní název>.pdf`, `najemni_smlouva_podepsana_<smlouva>.pdf`, `ridic1_pas.jpg`,
