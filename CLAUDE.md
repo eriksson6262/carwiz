@@ -25,6 +25,7 @@ Každý projekt má vlastní složku. Do ní patří skripty, šablony, konfigur
 | `datove-schranky/` | Automatizace čtení datové schránky (ISDS API) |
 | `fleet-dokumenty/` | SOSBK, vinkulace, plné moci, nájemní smlouvy – šablony a generátory |
 | `pokuty/` | Zpracování a přefakturace pokut |
+| `pokuty/podklady-k-pokutam/` | Stažení podkladů k neuhrazeným pokutám z Renteonu na Drive (pokuta, doklady řidiče, adresa, podepsaná smlouva) – složka podle čísla smlouvy |
 | `rxauto-sk/` | Landing page rxauto.sk |
 | `rxauto-web/` | Web rxauto.cz (Wix) – CMS kolekce Auta/Karavany/Motorky, konsolidace nabídky vozidel |
 | `common/` | Sdílené – přihlašovací údaje pro skripty (`rxauto_config.py`, Keychain / `~/.rxauto.env`) |
